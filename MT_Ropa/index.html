@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MT Ropa | Indumentaria</title>
+    <meta name="description" content="Remeras, buzos, pantalones, shorts y gorras. Elegí tu talle y hacé el pedido por WhatsApp.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --papel: #ffffff;
+            --tinta: #000000;
+            --cobalto: #2540ff;
+            --gris: #ececec;
+            --gris-texto: #5f5f5f;
+            --fuente: "Archivo", "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+        body {
+            margin: 0;
+            font-family: var(--fuente);
+            font-stretch: 100%;
+            background: var(--papel);
+            color: var(--tinta);
+            line-height: 1.5;
+        }
+
+        a { color: inherit; }
+        button { font: inherit; color: inherit; cursor: pointer; }
+        :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 2px; }
+
+        /* BARRA SUPERIOR */
+
+        .barra {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .8rem clamp(1rem, 4vw, 3rem);
+            background: var(--papel);
+            border-bottom: 2px solid var(--tinta);
+        }
+
+        .marca {
+            font-size: 1.5rem;
+            font-weight: 900;
+            font-stretch: 125%;
+            letter-spacing: -.03em;
+            text-decoration: none;
+        }
+
+        .barra nav { display: flex; align-items: center; gap: 1.6rem; }
+        .barra nav a { font-weight: 600; text-decoration: none; }
+        .barra nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+        .volver { color: var(--gris-texto); font-weight: 500; }
+
+        .btn-carrito {
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            padding: .55rem 1rem;
+            border: 2px solid var(--tinta);
+            background: var(--papel);
+            font-weight: 700;
+        }
+
+        .btn-carrito:hover { background: var(--tinta); color: var(--papel); }
+
+        #cuenta {
+            min-width: 1.6rem;
+            padding: 0 .4rem;
+            background: var(--cobalto);
+            color: #fff;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        /* PORTADA */
+
+        .portada {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            border-bottom: 2px solid var(--tinta);
+        }
+
+        .portada-texto {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.6rem;
+            padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+        }
+
+        .portada h1 {
+            margin: 0;
+            font-size: clamp(3rem, 8.5vw, 7.5rem);
+            font-weight: 900;
+            font-stretch: 112%;
+            line-height: .92;
+            letter-spacing: -.045em;
+        }
+
+        .portada p {
+            margin: 0;
+            max-width: 38ch;
+            font-size: 1.15rem;
+            color: var(--gris-texto);
+        }
+
+        .btn-negro {
+            align-self: flex-start;
+            display: inline-block;
+            padding: 1rem 2rem;
+            border: 2px solid var(--tinta);
+            background: var(--tinta);
+            color: var(--papel);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .btn-negro:hover { background: var(--cobalto); border-color: var(--cobalto); }
+
+        .portada-arte {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 380px;
+            background: var(--cobalto);
+            border-left: 2px solid var(--tinta);
+            overflow: hidden;
+        }
+
+        .portada-arte svg { width: min(84%, 520px); height: auto; }
+
+        .etiqueta-precio {
+            position: absolute;
+            right: clamp(1rem, 4vw, 3rem);
+            bottom: clamp(1rem, 4vw, 2.5rem);
+            padding: .7rem 1rem;
+            background: var(--papel);
+            border: 2px solid var(--tinta);
+            font-weight: 800;
+            font-stretch: 112%;
+            transform: rotate(-3deg);
+        }
+
+        /* CATÁLOGO */
+
+        .catalogo { padding: clamp(2rem, 5vw, 4rem) 0 0; }
+
+        .catalogo-cab {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1.2rem;
+            padding: 0 clamp(1rem, 4vw, 3rem) 1.4rem;
+        }
+
+        .catalogo h2 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3.4rem);
+            font-weight: 900;
+            font-stretch: 112%;
+            letter-spacing: -.04em;
+            line-height: 1;
+        }
+
+        .filtros { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+
+        .filtro {
+            padding: .3rem 0;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            background: none;
+            font-weight: 600;
+            color: var(--gris-texto);
+        }
+
+        .filtro:hover { color: var(--tinta); }
+        .filtro[aria-pressed="true"] { color: var(--tinta); border-bottom-color: var(--cobalto); }
+
+        .grilla {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            border-top: 2px solid var(--tinta);
+            border-left: 2px solid var(--tinta);
+            margin: 0 0 0 0;
+        }
+
+        .prenda {
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid var(--tinta);
+            border-bottom: 2px solid var(--tinta);
+        }
+
+        .prenda-arte {
+            display: grid;
+            place-items: center;
+            aspect-ratio: 1 / 1;
+            background: var(--gris);
+            border-bottom: 2px solid var(--tinta);
+        }
+
+        .prenda-arte svg { width: 70%; height: auto; }
+
+        .prenda-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: .5rem;
+            padding: 1rem 1.1rem 1.2rem;
+        }
+
+        .prenda h3 { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+        .prenda .color { margin: 0; color: var(--gris-texto); font-size: .9rem; }
+        .prenda .precio { margin: 0; font-size: 1.35rem; font-weight: 800; font-stretch: 105%; }
+
+        .talles { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
+
+        .talle {
+            min-width: 2.6rem;
+            padding: .35rem .6rem;
+            border: 1.5px solid var(--tinta);
+            background: var(--papel);
+            font-weight: 600;
+            font-size: .9rem;
+        }
+
+        .talle:hover { background: var(--gris); }
+        .talle[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+
+        .agregar {
+            margin-top: auto;
+            padding: .8rem 1rem;
+            border: 2px solid var(--tinta);
+            background: var(--papel);
+            font-weight: 700;
+        }
+
+        .agregar:hover { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+
+        .aviso { min-height: 1.3rem; margin: 0; font-size: .85rem; color: #c1121f; font-weight: 600; }
+
+        .sin-resultados { padding: 3rem clamp(1rem, 4vw, 3rem); color: var(--gris-texto); }
+
+        /* DATOS DE COMPRA */
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-bottom: 2px solid var(--tinta);
+        }
+
+        .datos div { padding: 2rem clamp(1rem, 3vw, 2.4rem); border-right: 2px solid var(--tinta); }
+        .datos div:last-child { border-right: 0; }
+        .datos h3 { margin: 0 0 .4rem; font-size: 1.25rem; font-weight: 800; font-stretch: 108%; }
+        .datos p { margin: 0; color: var(--gris-texto); max-width: 36ch; }
+
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.6rem clamp(1rem, 4vw, 3rem);
+            font-size: .9rem;
+            color: var(--gris-texto);
+        }
+
+        /* CARRITO */
+
+        .velo {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: rgba(0, 0, 0, .5);
+        }
+
+        .panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            width: min(440px, 100%);
+            background: var(--papel);
+            border-left: 2px solid var(--tinta);
+            transform: translateX(100%);
+            visibility: hidden;
+            transition: transform .28s ease, visibility 0s linear .28s;
+        }
+
+        .panel.abierto { transform: none; visibility: visible; transition: transform .28s ease; }
+
+        .panel-cab {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.2rem;
+            border-bottom: 2px solid var(--tinta);
+        }
+
+        .panel-cab h2 { margin: 0; font-size: 1.5rem; font-weight: 900; font-stretch: 112%; }
+
+        .cerrar {
+            width: 2.4rem;
+            height: 2.4rem;
+            border: 2px solid var(--tinta);
+            background: var(--papel);
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .cerrar:hover { background: var(--tinta); color: var(--papel); }
+
+        .items { flex: 1; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+
+        .item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: .3rem 1rem;
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid var(--tinta);
+        }
+
+        .item strong { font-weight: 700; }
+        .item small { display: block; color: var(--gris-texto); }
+        .item .subtotal { font-weight: 800; text-align: right; }
+
+        .cantidad { display: inline-flex; align-items: center; border: 1.5px solid var(--tinta); }
+        .cantidad button { width: 2rem; height: 2rem; border: 0; background: var(--papel); font-weight: 700; }
+        .cantidad button:hover { background: var(--gris); }
+        .cantidad span { min-width: 2rem; text-align: center; font-weight: 600; }
+
+        .quitar {
+            justify-self: end;
+            border: 0;
+            background: none;
+            color: var(--gris-texto);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-size: .9rem;
+        }
+
+        .quitar:hover { color: #c1121f; }
+
+        .vacio { padding: 2rem 1.2rem; color: var(--gris-texto); }
+
+        .panel-pie { padding: 1.2rem; border-top: 2px solid var(--tinta); }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .btn-pedir {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--tinta);
+            background: var(--tinta);
+            color: var(--papel);
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-pedir:hover { background: var(--cobalto); border-color: var(--cobalto); }
+        .btn-pedir[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+
+        .nota { margin: .8rem 0 0; font-size: .85rem; color: var(--gris-texto); }
+
+        /* PANTALLAS CHICAS */
+
+        @media (max-width: 820px) {
+            .portada { grid-template-columns: 1fr; }
+            .portada-arte { border-left: 0; border-top: 2px solid var(--tinta); min-height: 300px; }
+            .datos { grid-template-columns: 1fr; }
+            .datos div { border-right: 0; border-bottom: 2px solid var(--tinta); }
+            .datos div:last-child { border-bottom: 0; }
+            .barra nav a:not(.volver) { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="barra">
+        <a class="marca" href="#inicio">MT Ropa</a>
+        <nav aria-label="Principal">
+            <a class="volver" href="index.html">Volver a MT</a>
+            <a href="#catalogo">Prendas</a>
+            <a href="#compra">Cómo comprar</a>
+        </nav>
+        <button class="btn-carrito" id="abrirCarrito" type="button" aria-haspopup="dialog">
+            Carrito <span id="cuenta">0</span>
+        </button>
+    </header>
+
+    <main id="inicio">
+
+        <section class="portada">
+            <div class="portada-texto">
+                <h1>Ropa para usar todos los días.</h1>
+                <p>Remeras, buzos, pantalones, shorts y gorras de calce cómodo. Elegí tu talle y hacé el pedido por WhatsApp.</p>
+                <a class="btn-negro" href="#catalogo">Ver prendas</a>
+            </div>
+            <div class="portada-arte" aria-hidden="true">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 14 L8 30 L14 62 L28 58 L28 90 L72 90 L72 58 L86 62 L92 30 L68 14 Q50 30 32 14Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M36 14 Q50 3 64 14 Q50 27 36 14Z" fill="#e4e4e4" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M38 58 L62 58 L66 74 L34 74Z" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
+                <div class="etiqueta-precio">Cambios hasta 30 días</div>
+            </div>
+        </section>
+
+        <section class="catalogo" id="catalogo" aria-labelledby="tituloCatalogo">
+            <div class="catalogo-cab">
+                <h2 id="tituloCatalogo">Prendas</h2>
+                <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo de prenda"></div>
+            </div>
+            <div class="grilla" id="grilla"></div>
+            <p class="sin-resultados" id="sinResultados" hidden>No hay prendas en esta categoría por ahora.</p>
+        </section>
+
+        <section class="datos" id="compra" aria-label="Cómo comprar">
+            <div>
+                <h3>Pedí por WhatsApp</h3>
+                <p>Armá tu carrito y enviá el pedido. Te confirmamos stock y forma de pago.</p>
+            </div>
+            <div>
+                <h3>Envíos a todo el país</h3>
+                <p>También podés retirar en el local sin cargo. Coordinamos el día y la hora con vos.</p>
+            </div>
+            <div>
+                <h3>Cambios sin vueltas</h3>
+                <p>Si el talle no te calza, lo cambiás dentro de los 30 días con la prenda sin uso.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>© <span id="anio"></span> MT Ropa</span>
+        <a href="C:/Users/axels/Downloads/Master Tienda/index.html">Volver a todos los locales de MT</a>
+    </footer>
+
+    <!-- CARRITO -->
+
+    <div class="velo" id="velo" hidden></div>
+
+    <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="tituloCarrito" aria-hidden="true">
+        <div class="panel-cab">
+            <h2 id="tituloCarrito">Tu carrito</h2>
+            <button class="cerrar" id="cerrarCarrito" type="button" aria-label="Cerrar carrito">✕</button>
+        </div>
+        <ul class="items" id="items"></ul>
+        <p class="vacio" id="vacio">Todavía no agregaste prendas. Elegí un talle y tocá "Agregar".</p>
+        <div class="panel-pie">
+            <div class="total"><span>Total</span><span id="total">$0</span></div>
+            <a class="btn-pedir" id="pedir" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
+            <p class="nota">Se abre WhatsApp con tu pedido ya escrito. El pago se coordina por ahí.</p>
+        </div>
+    </aside>
+
+    <script>
+        // ====================================================
+        // CONFIGURACIÓN
+        // ====================================================
+
+        // Número de WhatsApp del local, con código de país y sin "+" ni espacios.
+        // Ejemplo Argentina: 5491112345678
+        const WHATSAPP = '5491100000000';
+
+        // Prendas del catálogo. tipo: remera | buzo | pantalon | short | gorra
+        // color: color con el que se dibuja la prenda.
+        const prendas = [
+            { id: 'rem-basica',  nombre: 'Remera básica algodón',  cat: 'Remeras',    tipo: 'remera',   color: '#ffffff', colorNombre: 'Blanco',   precio: 14900, talles: ['S','M','L','XL'] },
+            { id: 'rem-oversize',nombre: 'Remera oversize',        cat: 'Remeras',    tipo: 'remera',   color: '#2540ff', colorNombre: 'Azul',     precio: 18500, talles: ['S','M','L','XL'] },
+            { id: 'rem-negra',   nombre: 'Remera lisa negra',      cat: 'Remeras',    tipo: 'remera',   color: '#1a1a1a', colorNombre: 'Negro',    precio: 14900, talles: ['S','M','L','XL'] },
+            { id: 'buzo-canguro',nombre: 'Buzo canguro con capucha',cat: 'Buzos',     tipo: 'buzo',     color: '#8a8a8a', colorNombre: 'Gris',     precio: 38900, talles: ['S','M','L','XL'] },
+            { id: 'buzo-negro',  nombre: 'Buzo canguro frisado',   cat: 'Buzos',      tipo: 'buzo',     color: '#1a1a1a', colorNombre: 'Negro',    precio: 42500, talles: ['M','L','XL'] },
+            { id: 'buzo-rojo',   nombre: 'Buzo canguro clásico',   cat: 'Buzos',      tipo: 'buzo',     color: '#e63b2e', colorNombre: 'Rojo',     precio: 38900, talles: ['S','M','L'] },
+            { id: 'pan-jogger',  nombre: 'Pantalón jogger',        cat: 'Pantalones', tipo: 'pantalon', color: '#3a3a3a', colorNombre: 'Grafito',  precio: 31900, talles: ['S','M','L','XL'] },
+            { id: 'pan-cargo',   nombre: 'Pantalón cargo',         cat: 'Pantalones', tipo: 'pantalon', color: '#7b8450', colorNombre: 'Verde',    precio: 36500, talles: ['38','40','42','44'] },
+            { id: 'pan-jean',    nombre: 'Jean recto',             cat: 'Pantalones', tipo: 'pantalon', color: '#4a6fa5', colorNombre: 'Celeste',  precio: 39900, talles: ['38','40','42','44'] },
+            { id: 'short-dep',   nombre: 'Short deportivo',        cat: 'Shorts',     tipo: 'short',    color: '#1a1a1a', colorNombre: 'Negro',    precio: 17900, talles: ['S','M','L','XL'] },
+            { id: 'short-pla',   nombre: 'Short de baño',          cat: 'Shorts',     tipo: 'short',    color: '#f2b705', colorNombre: 'Amarillo', precio: 19500, talles: ['S','M','L','XL'] },
+            { id: 'gorra-lisa',  nombre: 'Gorra visera curva',     cat: 'Gorras',     tipo: 'gorra',    color: '#000000', colorNombre: 'Negro',    precio: 11900, talles: ['Único'] }
+        ];
+
+        // ====================================================
+
+        const DIBUJOS = {
+            remera:   '<path d="M30 12 L10 26 L19 42 L30 36 L30 88 L70 88 L70 36 L81 42 L90 26 L70 12 Q50 26 30 12Z"/><path d="M30 12 Q50 26 70 12" fill="none"/>',
+            buzo:     '<path d="M32 14 L8 30 L14 62 L28 58 L28 90 L72 90 L72 58 L86 62 L92 30 L68 14 Q50 30 32 14Z"/><path d="M36 14 Q50 3 64 14 Q50 27 36 14Z" fill-opacity=".55"/><path d="M38 60 L62 60 L66 76 L34 76Z" fill="none"/>',
+            pantalon: '<path d="M30 8 L70 8 L74 92 L54 92 L50 38 L46 92 L26 92Z"/><path d="M30 16 L70 16" fill="none"/>',
+            short:    '<path d="M28 20 L72 20 L78 72 L54 72 L50 46 L46 72 L22 72Z"/><path d="M28 28 L72 28" fill="none"/>',
+            gorra:    '<path d="M14 62 Q14 28 50 28 Q86 28 86 62 L97 66 L97 72 L14 72Z"/><path d="M50 28 L50 62" fill="none"/>'
+        };
+
+        function dibujo(tipo, color) {
+            return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+                '<g fill="' + color + '" stroke="#000" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' +
+                DIBUJOS[tipo] + '</g></svg>';
+        }
+
+        const $ = id => document.getElementById(id);
+        const peso = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
+        const fmt = n => peso.format(n);
+
+        let categoria = 'Todas';
+        const talleElegido = {};     // id de prenda -> talle
+        let carrito = [];            // [{ id, talle, cant }]
+        let ultimoFoco = null;
+
+        $('anio').textContent = new Date().getFullYear();
+
+        // ---------- Catálogo ----------
+
+        function armarFiltros() {
+            const cats = ['Todas', ...new Set(prendas.map(p => p.cat))];
+            $('filtros').replaceChildren(...cats.map(c => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'filtro';
+                b.textContent = c;
+                b.setAttribute('aria-pressed', String(c === categoria));
+                b.addEventListener('click', () => { categoria = c; armarFiltros(); mostrar(); });
+                return b;
+            }));
+        }
+
+        function crearPrenda(p) {
+            const art = document.createElement('article');
+            art.className = 'prenda';
+
+            const arte = document.createElement('div');
+            arte.className = 'prenda-arte';
+            arte.innerHTML = dibujo(p.tipo, p.color);
+
+            const info = document.createElement('div');
+            info.className = 'prenda-info';
+
+            const h3 = document.createElement('h3');
+            h3.textContent = p.nombre;
+
+            const color = document.createElement('p');
+            color.className = 'color';
+            color.textContent = p.colorNombre;
+
+            const precio = document.createElement('p');
+            precio.className = 'precio';
+            precio.textContent = fmt(p.precio);
+
+            const talles = document.createElement('div');
+            talles.className = 'talles';
+            talles.setAttribute('role', 'group');
+            talles.setAttribute('aria-label', 'Talle de ' + p.nombre);
+
+            const aviso = document.createElement('p');
+            aviso.className = 'aviso';
+            aviso.setAttribute('role', 'status');
+
+            if (p.talles.length === 1) talleElegido[p.id] = p.talles[0];
+
+            p.talles.forEach(t => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'talle';
+                b.textContent = t;
+                b.setAttribute('aria-pressed', String(talleElegido[p.id] === t));
+                b.addEventListener('click', () => {
+                    talleElegido[p.id] = t;
+                    aviso.textContent = '';
+                    talles.querySelectorAll('.talle').forEach(x =>
+                        x.setAttribute('aria-pressed', String(x.textContent === t)));
+                });
+                talles.appendChild(b);
+            });
+
+            const agregarBtn = document.createElement('button');
+            agregarBtn.type = 'button';
+            agregarBtn.className = 'agregar';
+            agregarBtn.textContent = 'Agregar al carrito';
+            agregarBtn.addEventListener('click', () => {
+                if (!talleElegido[p.id]) {
+                    aviso.textContent = 'Elegí un talle para agregarla.';
+                    return;
+                }
+                agregar(p.id, talleElegido[p.id]);
+                agregarBtn.textContent = 'Agregada';
+                setTimeout(() => { agregarBtn.textContent = 'Agregar al carrito'; }, 1200);
+            });
+
+            info.append(h3, color, precio, talles, aviso, agregarBtn);
+            art.append(arte, info);
+            return art;
+        }
+
+        function mostrar() {
+            const lista = prendas.filter(p => categoria === 'Todas' || p.cat === categoria);
+            $('grilla').replaceChildren(...lista.map(crearPrenda));
+            $('sinResultados').hidden = lista.length > 0;
+        }
+
+        // ---------- Carrito ----------
+
+        function guardar() {
+            try { localStorage.setItem('mtropa_carrito', JSON.stringify(carrito)); } catch (e) { /* sin almacenamiento */ }
+        }
+
+        function cargar() {
+            try {
+                const datos = JSON.parse(localStorage.getItem('mtropa_carrito') || '[]');
+                if (Array.isArray(datos)) {
+                    carrito = datos.filter(i => prendas.some(p => p.id === i.id) && i.cant > 0);
+                }
+            } catch (e) { carrito = []; }
+        }
+
+        function agregar(id, talle) {
+            const existente = carrito.find(i => i.id === id && i.talle === talle);
+            if (existente) existente.cant++;
+            else carrito.push({ id, talle, cant: 1 });
+            guardar();
+            dibujarCarrito();
+        }
+
+        function cambiar(id, talle, delta) {
+            const item = carrito.find(i => i.id === id && i.talle === talle);
+            if (!item) return;
+            item.cant += delta;
+            if (item.cant <= 0) carrito = carrito.filter(i => i !== item);
+            guardar();
+            dibujarCarrito();
+        }
+
+        function quitar(id, talle) {
+            carrito = carrito.filter(i => !(i.id === id && i.talle === talle));
+            guardar();
+            dibujarCarrito();
+        }
+
+        function dibujarCarrito() {
+            const lista = $('items');
+            lista.replaceChildren();
+
+            let total = 0;
+            let unidades = 0;
+            let mensaje = 'Hola! Quiero hacer este pedido:\n';
+
+            carrito.forEach(item => {
+                const p = prendas.find(x => x.id === item.id);
+                const sub = p.precio * item.cant;
+                total += sub;
+                unidades += item.cant;
+                mensaje += '- ' + item.cant + ' x ' + p.nombre + ' (' + p.colorNombre + ', talle ' + item.talle + '): ' + fmt(sub) + '\n';
+
+                const li = document.createElement('li');
+                li.className = 'item';
+
+                const izq = document.createElement('div');
+                const nombre = document.createElement('strong');
+                nombre.textContent = p.nombre;
+                const detalle = document.createElement('small');
+                detalle.textContent = p.colorNombre + ', talle ' + item.talle + ' · ' + fmt(p.precio) + ' c/u';
+                izq.append(nombre, detalle);
+
+                const subtotal = document.createElement('div');
+                subtotal.className = 'subtotal';
+                subtotal.textContent = fmt(sub);
+
+                const cant = document.createElement('div');
+                cant.className = 'cantidad';
+                const menos = document.createElement('button');
+                menos.type = 'button';
+                menos.textContent = '−';
+                menos.setAttribute('aria-label', 'Quitar una unidad de ' + p.nombre);
+                menos.addEventListener('click', () => cambiar(item.id, item.talle, -1));
+                const num = document.createElement('span');
+                num.textContent = item.cant;
+                const mas = document.createElement('button');
+                mas.type = 'button';
+                mas.textContent = '+';
+                mas.setAttribute('aria-label', 'Sumar una unidad de ' + p.nombre);
+                mas.addEventListener('click', () => cambiar(item.id, item.talle, 1));
+                cant.append(menos, num, mas);
+
+                const quitarBtn = document.createElement('button');
+                quitarBtn.type = 'button';
+                quitarBtn.className = 'quitar';
+                quitarBtn.textContent = 'Quitar';
+                quitarBtn.addEventListener('click', () => quitar(item.id, item.talle));
+
+                li.append(izq, subtotal, cant, quitarBtn);
+                lista.appendChild(li);
+            });
+
+            mensaje += '\nTotal: ' + fmt(total);
+
+            $('cuenta').textContent = unidades;
+            $('total').textContent = fmt(total);
+            $('vacio').hidden = carrito.length > 0;
+
+            const pedir = $('pedir');
+            if (carrito.length) {
+                pedir.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensaje);
+                pedir.setAttribute('aria-disabled', 'false');
+            } else {
+                pedir.href = '#';
+                pedir.setAttribute('aria-disabled', 'true');
+            }
+        }
+
+        // ---------- Abrir y cerrar el panel ----------
+
+        function abrirPanel() {
+            ultimoFoco = document.activeElement;
+            $('panel').classList.add('abierto');
+            $('panel').setAttribute('aria-hidden', 'false');
+            $('velo').hidden = false;
+            $('cerrarCarrito').focus();
+        }
+
+        function cerrarPanel() {
+            $('panel').classList.remove('abierto');
+            $('panel').setAttribute('aria-hidden', 'true');
+            $('velo').hidden = true;
+            if (ultimoFoco) ultimoFoco.focus();
+        }
+
+        $('abrirCarrito').addEventListener('click', abrirPanel);
+        $('cerrarCarrito').addEventListener('click', cerrarPanel);
+        $('velo').addEventListener('click', cerrarPanel);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && $('panel').classList.contains('abierto')) cerrarPanel();
+        });
+
+        // ---------- Inicio ----------
+
+        cargar();
+        armarFiltros();
+        mostrar();
+        dibujarCarrito();
+    </script>
+</body>
+</html>
