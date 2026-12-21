@@ -1242,9 +1242,6 @@ footer {
     .promo-fila button {
         flex: 1;
     }
-
-
-
 }
 
 /* ACCESIBILIDAD Y MOVIMIENTO */
@@ -1485,21 +1482,23 @@ footer {
 
         const imagenVaso = 'vaso.png';
 
-        // 3) Bebidas individuales
-        const productos = [
-            { emoji: '🥃', nombre: 'Fernet Branca', detalle: '450 cc', precio: 17300, clavePrecio: 'fernet_branca_450', imagen: 'branca.png' },
-            { emoji: '🥤', nombre: 'Coca-Cola', detalle: '2,25 L', precio: 5600, clavePrecio: 'coca_cola_225', imagen: 'coca.png' },
-            { emoji: '🥤', nombre: 'Sprite', detalle: '2,25 L', precio: 5600, clavePrecio: 'sprite_225', imagen: 'sprite.png' },
-            { emoji: '🍺', nombre: 'Brahma', detalle: 'Pack x4 latas de 710 cc', precio: 13200, clavePrecio: 'brahma_pack_4', imagen: 'Brahma.png' },
-            { emoji: '🥂', nombre: 'Federico de Alvear Extra Dulce', detalle: '750 cc', precio: 5300, clavePrecio: 'federico_extra_dulce', imagen: 'federico.png' },
-            { emoji: '🍓', nombre: 'Smirnoff Berry', detalle: 'Lata 473 cc', precio: 3400, clavePrecio: 'smirnoff_berry', imagen: 'smirnoff.png' },
-            { emoji: '⚡', nombre: 'Monster', detalle: '473 cc', precio: 3400, clavePrecio: 'monster_473', imagen: 'monster.png' },
-            { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', precio: 2800, clavePrecio: 'speed_xl_473', imagen: 'speed.png' },
-            { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800, clavePrecio: 'speed_energy_250', imagen: 'speed250.png' },
-            { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', precio: 2400, clavePrecio: 'baggio_multifruta', imagen: 'baggio.png' },
-            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, clavePrecio: 'sky_berry', imagen: 'sky.png' },
-            { emoji: '🍇', nombre: 'Hielo', detalle: '', precio: 500, clavePrecio: 'hielo', imagen: 'hielo.png' }
+        // 3) Configuración visual de los productos individuales.
+        // Los productos y sus precios se obtienen desde Supabase.
+        const configuracionProductos = [
+            { emoji: '🥃', nombre: 'Fernet Branca', detalle: '450 cc', clavePrecio: 'fernet_branca_450', imagen: 'branca.png' },
+            { emoji: '🥤', nombre: 'Coca-Cola', detalle: '2,25 L', clavePrecio: 'coca_cola_225', imagen: 'coca.png' },
+            { emoji: '🥤', nombre: 'Sprite', detalle: '2,25 L', clavePrecio: 'sprite_225', imagen: 'sprite.png' },
+            { emoji: '🍺', nombre: 'Brahma', detalle: 'Pack x4 latas de 710 cc', clavePrecio: 'brahma_pack_4', imagen: 'Brahma.png' },
+            { emoji: '🥂', nombre: 'Federico de Alvear Extra Dulce', detalle: '750 cc', clavePrecio: 'federico_extra_dulce', imagen: 'federico.png' },
+            { emoji: '🍓', nombre: 'Smirnoff Berry', detalle: 'Lata 473 cc', clavePrecio: 'smirnoff_berry', imagen: 'smirnoff.png' },
+            { emoji: '⚡', nombre: 'Monster', detalle: '473 cc', clavePrecio: 'monster_473', imagen: 'monster.png' },
+            { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', clavePrecio: 'speed_xl_473', imagen: 'speed.png' },
+            { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', clavePrecio: 'speed_energy_250', imagen: 'speed250.png' },
+            { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', clavePrecio: 'baggio_multifruta', imagen: 'baggio.png' },
+            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', clavePrecio: 'sky_berry', imagen: 'sky.png' }
         ];
+
+        let productos = [];
 
         let precioHielo = 500;
         let precioVaso = 500;
@@ -2208,10 +2207,7 @@ footer {
             el.className = esError ? 'error' : '';
         }
 
-        
-
-function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descuento, totalFinal) {
-
+        function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descuento, totalFinal) {
             const lineas = carrito.map(x =>
                 '• ' + x.cant + 'x ' + x.nombre + ' — ' + fmt(x.precio * x.cant)
             );
@@ -2312,11 +2308,8 @@ function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descu
             boton.textContent = 'Registrando pedido...';
 
             try {
-                // Se abre la pestaña de WhatsApp enseguida para que el navegador no la bloquee.
                 ventanaWhatsApp = window.open('about:blank', '_blank');
 
-                // Si el pedido todavía no fue registrado, lo guardamos.
-                // Si ya se registró, reutilizamos el mismo ID.
                 if (!envioActual.compraId) {
                     const { data, error } = await supabaseClient.rpc('crear_pedido_tienda', {
                         p_tienda: TIENDA,
@@ -2445,6 +2438,7 @@ function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descu
                     .rpc('obtener_catalogo', { p_tienda: TIENDA });
 
                 if (error) throw error;
+
                 if (!Array.isArray(data)) {
                     throw new Error('Supabase no devolvió el catálogo de precios.');
                 }
@@ -2474,16 +2468,35 @@ function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descu
                     base.acomp.forEach(actualizarPrecio);
                 });
 
-                // Precios de las bebidas individuales.
-                productos.forEach(actualizarPrecio);
-
                 // Precios comunes de hielo y vaso.
                 precioHielo = obtenerPrecio('hielo');
                 precioVaso = obtenerPrecio('vaso');
 
-                // Mostrar los precios actualizados en la página.
                 $('precioVaso').textContent = fmt(precioVaso);
 
+                // Conservar la presentación de los productos que ya existían.
+                const configuraciones = new Map(
+                    configuracionProductos.map(p => [p.clavePrecio, p])
+                );
+
+                // Cargar registros activos de categoría "producto" (normalizando espacios y mayúsculas)
+                // e incorporar automáticamente los productos nuevos que aún no estén configurados.
+                productos = data
+                    .filter(item => String(item.categoria || '').trim().toLowerCase() === 'producto')
+                    .map(item => {
+                        const configuracion = configuraciones.get(item.clave);
+
+                        return {
+                            emoji: configuracion ? configuracion.emoji : '🍹',
+                            nombre: configuracion ? configuracion.nombre : item.nombre,
+                            detalle: item.descripcion || (configuracion ? configuracion.detalle : '') || '',
+                            precio: Number(item.precio),
+                            clavePrecio: item.clave,
+                            imagen: item.imagen_url || (configuracion ? configuracion.imagen : '') || ''
+                        };
+                    });
+
+                // Actualizar el armador de combos.
                 estado.cantidadesAcomp = estado.base.acomp.map(() => 0);
 
                 renderBase();
@@ -2492,8 +2505,13 @@ function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descu
                 renderHielo();
                 actualizar();
 
+                // Mostrar los productos individuales.
                 grilla.replaceChildren();
-                productos.forEach(p => grilla.appendChild(crearCard(p)));
+
+                productos.forEach(p => {
+                    grilla.appendChild(crearCard(p));
+                });
+
                 buscarProductos();
 
                 botonAgregar.disabled = false;
