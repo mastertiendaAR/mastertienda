@@ -1418,6 +1418,8 @@ footer {
         // Las fotos van en la misma carpeta que index.html. Para cambiar una, poné el nombre del archivo en 'imagen'.
 
         const NUMERO_WHATSAPP = '5491144171382';
+        // Identificador de esta tienda en Supabase (columna "identificador" de la tabla tiendas).
+        const TIENDA = 'mtbebidas';
         const NOMBRE_NEGOCIO = 'mtbebidas';
 
         // 1) Imágenes de presentación
@@ -2059,8 +2061,9 @@ footer {
 
             try {
                 const { data, error } = await supabaseClient.rpc(
-                    'validar_codigo_promocional',
+                    'validar_codigo_tienda',
                     {
+                        p_tienda: TIENDA,
                         p_codigo: codigo,
                         p_importe: totalBrutoCarrito()
                     }
@@ -2315,7 +2318,8 @@ function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descu
                 // Si el pedido todavía no fue registrado, lo guardamos.
                 // Si ya se registró, reutilizamos el mismo ID.
                 if (!envioActual.compraId) {
-                    const { data, error } = await supabaseClient.rpc('registrar_pedido_con_promocion', {
+                    const { data, error } = await supabaseClient.rpc('crear_pedido_tienda', {
+                        p_tienda: TIENDA,
                         p_nombre: nombre,
                         p_telefono: telefono,
                         p_direccion: direccion,
@@ -2323,9 +2327,7 @@ function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descu
                         p_detalle: detalle,
                         p_importe_original: total,
                         p_tipo_compra: tipoCompra,
-                        p_medio_pago: 'transferencia',
-                        p_codigo_promocional: codigoAplicado,
-                        p_email_comprador: null
+                        p_codigo_promocional: codigoAplicado
                     });
 
                     if (error) throw error;
@@ -2440,8 +2442,7 @@ function armarMensaje(codigo, nombre, telefono, direccion, nota, subtotal, descu
 
             try {
                 const { data, error } = await supabaseClient
-                    .from('catalogo_precios')
-                    .select('clave, precio');
+                    .rpc('obtener_catalogo', { p_tienda: TIENDA });
 
                 if (error) throw error;
                 if (!Array.isArray(data)) {
