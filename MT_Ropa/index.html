@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         :root {
@@ -192,12 +193,18 @@
         .filtro:hover { color: var(--tinta); }
         .filtro[aria-pressed="true"] { color: var(--tinta); border-bottom-color: var(--cobalto); }
 
+        .estado-catalogo {
+            padding: 0 clamp(1rem, 4vw, 3rem) .9rem;
+            margin: 0;
+            font-size: .88rem;
+            color: var(--gris-texto);
+        }
+
         .grilla {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
             border-top: 2px solid var(--tinta);
             border-left: 2px solid var(--tinta);
-            margin: 0 0 0 0;
         }
 
         .prenda {
@@ -213,9 +220,11 @@
             aspect-ratio: 1 / 1;
             background: var(--gris);
             border-bottom: 2px solid var(--tinta);
+            overflow: hidden;
         }
 
         .prenda-arte svg { width: 70%; height: auto; }
+        .prenda-arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
         .prenda-info {
             display: flex;
@@ -442,6 +451,7 @@
                 <h2 id="tituloCatalogo">Prendas</h2>
                 <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo de prenda"></div>
             </div>
+            <p class="estado-catalogo" id="estadoCatalogo" role="status"></p>
             <div class="grilla" id="grilla"></div>
             <p class="sin-resultados" id="sinResultados" hidden>No hay prendas en esta categoría por ahora.</p>
         </section>
@@ -464,7 +474,7 @@
 
     <footer>
         <span>© <span id="anio"></span> MT Ropa</span>
-        <a href="C:/Users/axels/Downloads/Master Tienda/index.html">Volver a todos los locales de MT</a>
+        <a href="index.html">Volver a todos los locales de MT</a>
     </footer>
 
     <!-- CARRITO -->
@@ -486,32 +496,25 @@
     </aside>
 
     <script>
-        // ====================================================
-        // CONFIGURACIÓN
-        // ====================================================
+        const WHATSAPP = '5491127063086';
+        const SUPABASE_URL = 'https://inopyaiisruyqdlhibkt.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z';
+        const TIENDA_IDENTIFICADOR = 'mtropa';
 
-        // Número de WhatsApp del local, con código de país y sin "+" ni espacios.
-        // Ejemplo Argentina: 5491112345678
-        const WHATSAPP = '5491100000000';
-
-        // Prendas del catálogo. tipo: remera | buzo | pantalon | short | gorra
-        // color: color con el que se dibuja la prenda.
-        const prendas = [
-            { id: 'rem-basica',  nombre: 'Remera básica algodón',  cat: 'Remeras',    tipo: 'remera',   color: '#ffffff', colorNombre: 'Blanco',   precio: 14900, talles: ['S','M','L','XL'] },
-            { id: 'rem-oversize',nombre: 'Remera oversize',        cat: 'Remeras',    tipo: 'remera',   color: '#2540ff', colorNombre: 'Azul',     precio: 18500, talles: ['S','M','L','XL'] },
-            { id: 'rem-negra',   nombre: 'Remera lisa negra',      cat: 'Remeras',    tipo: 'remera',   color: '#1a1a1a', colorNombre: 'Negro',    precio: 14900, talles: ['S','M','L','XL'] },
-            { id: 'buzo-canguro',nombre: 'Buzo canguro con capucha',cat: 'Buzos',     tipo: 'buzo',     color: '#8a8a8a', colorNombre: 'Gris',     precio: 38900, talles: ['S','M','L','XL'] },
-            { id: 'buzo-negro',  nombre: 'Buzo canguro frisado',   cat: 'Buzos',      tipo: 'buzo',     color: '#1a1a1a', colorNombre: 'Negro',    precio: 42500, talles: ['M','L','XL'] },
-            { id: 'buzo-rojo',   nombre: 'Buzo canguro clásico',   cat: 'Buzos',      tipo: 'buzo',     color: '#e63b2e', colorNombre: 'Rojo',     precio: 38900, talles: ['S','M','L'] },
-            { id: 'pan-jogger',  nombre: 'Pantalón jogger',        cat: 'Pantalones', tipo: 'pantalon', color: '#3a3a3a', colorNombre: 'Grafito',  precio: 31900, talles: ['S','M','L','XL'] },
-            { id: 'pan-cargo',   nombre: 'Pantalón cargo',         cat: 'Pantalones', tipo: 'pantalon', color: '#7b8450', colorNombre: 'Verde',    precio: 36500, talles: ['38','40','42','44'] },
-            { id: 'pan-jean',    nombre: 'Jean recto',             cat: 'Pantalones', tipo: 'pantalon', color: '#4a6fa5', colorNombre: 'Celeste',  precio: 39900, talles: ['38','40','42','44'] },
-            { id: 'short-dep',   nombre: 'Short deportivo',        cat: 'Shorts',     tipo: 'short',    color: '#1a1a1a', colorNombre: 'Negro',    precio: 17900, talles: ['S','M','L','XL'] },
-            { id: 'short-pla',   nombre: 'Short de baño',          cat: 'Shorts',     tipo: 'short',    color: '#f2b705', colorNombre: 'Amarillo', precio: 19500, talles: ['S','M','L','XL'] },
-            { id: 'gorra-lisa',  nombre: 'Gorra visera curva',     cat: 'Gorras',     tipo: 'gorra',    color: '#000000', colorNombre: 'Negro',    precio: 11900, talles: ['Único'] }
+        const PRENDAS_RESPALDO = [
+            { id: 'rem-basica',  nombre: 'Remera básica algodón',  cat: 'Remeras',    tipo: 'remera',   color: '#ffffff', colorNombre: 'Blanco',   precio: 14900, talles: ['S','M','L','XL'], imagenUrl: '' },
+            { id: 'rem-oversize',nombre: 'Remera oversize',        cat: 'Remeras',    tipo: 'remera',   color: '#2540ff', colorNombre: 'Azul',     precio: 18500, talles: ['S','M','L','XL'], imagenUrl: '' },
+            { id: 'rem-negra',   nombre: 'Remera lisa negra',      cat: 'Remeras',    tipo: 'remera',   color: '#1a1a1a', colorNombre: 'Negro',    precio: 14900, talles: ['S','M','L','XL'], imagenUrl: '' },
+            { id: 'buzo-canguro',nombre: 'Buzo canguro con capucha',cat: 'Buzos',      tipo: 'buzo',     color: '#8a8a8a', colorNombre: 'Gris',     precio: 38900, talles: ['S','M','L','XL'], imagenUrl: '' },
+            { id: 'buzo-negro',  nombre: 'Buzo canguro frisado',   cat: 'Buzos',      tipo: 'buzo',     color: '#1a1a1a', colorNombre: 'Negro',    precio: 42500, talles: ['M','L','XL'],     imagenUrl: '' },
+            { id: 'buzo-rojo',   nombre: 'Buzo canguro clásico',   cat: 'Buzos',      tipo: 'buzo',     color: '#e63b2e', colorNombre: 'Rojo',     precio: 38900, talles: ['S','M','L'],      imagenUrl: '' },
+            { id: 'pan-jogger',  nombre: 'Pantalón jogger',        cat: 'Pantalones', tipo: 'pantalon', color: '#3a3a3a', colorNombre: 'Grafito',  precio: 31900, talles: ['S','M','L','XL'], imagenUrl: '' },
+            { id: 'pan-cargo',   nombre: 'Pantalón cargo',         cat: 'Pantalones', tipo: 'pantalon', color: '#7b8450', colorNombre: 'Verde',    precio: 36500, talles: ['38','40','42','44'], imagenUrl: '' },
+            { id: 'pan-jean',    nombre: 'Jean recto',             cat: 'Pantalones', tipo: 'pantalon', color: '#4a6fa5', colorNombre: 'Celeste',  precio: 39900, talles: ['38','40','42','44'], imagenUrl: '' },
+            { id: 'short-dep',   nombre: 'Short deportivo',        cat: 'Shorts',     tipo: 'short',    color: '#1a1a1a', colorNombre: 'Negro',    precio: 17900, talles: ['S','M','L','XL'], imagenUrl: '' },
+            { id: 'short-pla',   nombre: 'Short de baño',          cat: 'Shorts',     tipo: 'short',    color: '#f2b705', colorNombre: 'Amarillo', precio: 19500, talles: ['S','M','L','XL'], imagenUrl: '' },
+            { id: 'gorra-lisa',  nombre: 'Gorra visera curva',     cat: 'Gorras',     tipo: 'gorra',    color: '#000000', colorNombre: 'Negro',    precio: 11900, talles: ['Único'],          imagenUrl: '' }
         ];
-
-        // ====================================================
 
         const DIBUJOS = {
             remera:   '<path d="M30 12 L10 26 L19 42 L30 36 L30 88 L70 88 L70 36 L81 42 L90 26 L70 12 Q50 26 30 12Z"/><path d="M30 12 Q50 26 70 12" fill="none"/>',
@@ -521,27 +524,122 @@
             gorra:    '<path d="M14 62 Q14 28 50 28 Q86 28 86 62 L97 66 L97 72 L14 72Z"/><path d="M50 28 L50 62" fill="none"/>'
         };
 
+        const CATEGORIAS_ETIQUETA = {
+            remera: 'Remeras',
+            remeras: 'Remeras',
+            buzo: 'Buzos',
+            buzos: 'Buzos',
+            pantalon: 'Pantalones',
+            pantalones: 'Pantalones',
+            campera: 'Camperas',
+            camperas: 'Camperas',
+            calzado: 'Calzado',
+            short: 'Shorts',
+            shorts: 'Shorts',
+            gorra: 'Gorras',
+            gorras: 'Gorras',
+            accesorio: 'Accesorios',
+            accesorios: 'Accesorios',
+            producto: 'Prendas',
+            combo: 'Combos'
+        };
+
         function dibujo(tipo, color) {
+            const path = DIBUJOS[tipo] || DIBUJOS.remera;
             return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
                 '<g fill="' + color + '" stroke="#000" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' +
-                DIBUJOS[tipo] + '</g></svg>';
+                path + '</g></svg>';
         }
 
         const $ = id => document.getElementById(id);
         const peso = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
         const fmt = n => peso.format(n);
 
+        const clienteSupabase = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        let prendas = [...PRENDAS_RESPALDO];
         let categoria = 'Todas';
-        const talleElegido = {};     // id de prenda -> talle
-        let carrito = [];            // [{ id, talle, cant }]
+        const talleElegido = {};
+        let carrito = [];
         let ultimoFoco = null;
 
         $('anio').textContent = new Date().getFullYear();
+
+        function normalizarTipo(catRaw) {
+            const c = String(catRaw || '').toLowerCase();
+            if (c.includes('buzo') || c.includes('campera')) return 'buzo';
+            if (c.includes('pantalon') || c.includes('jean') || c.includes('jogger') || c.includes('cargo')) return 'pantalon';
+            if (c.includes('short')) return 'short';
+            if (c.includes('gorra')) return 'gorra';
+            return 'remera';
+        }
+
+        function normalizarCategoria(catRaw) {
+            const key = String(catRaw || '').trim().toLowerCase();
+            if (CATEGORIAS_ETIQUETA[key]) return CATEGORIAS_ETIQUETA[key];
+            return key ? key.charAt(0).toUpperCase() + key.slice(1) : 'Prendas';
+        }
+
+        function inferirTalles(descripcion, tipo) {
+            const texto = String(descripcion || '').toUpperCase();
+            if (texto.includes('ÚNICO') || texto.includes('UNICO')) return ['Único'];
+            const numericos = texto.match(/\b(36|38|40|42|44|46|48)\b/g);
+            if (numericos && numericos.length) return [...new Set(numericos)];
+            const letras = texto.match(/\b(XS|S|M|L|XL|XXL)\b/g);
+            if (letras && letras.length) return [...new Set(letras)];
+            if (tipo === 'gorra') return ['Único'];
+            if (tipo === 'pantalon') return ['38', '40', '42', '44'];
+            return ['S', 'M', 'L', 'XL'];
+        }
+
+        function mapearFilaCatalogo(fila) {
+            const tipo = normalizarTipo(fila.categoria);
+            const cat = normalizarCategoria(fila.categoria);
+            const desc = String(fila.descripcion || '').trim();
+            return {
+                id: String(fila.clave || fila.id),
+                nombre: String(fila.nombre || fila.clave || 'Prenda'),
+                cat,
+                tipo,
+                color: '#ffffff',
+                colorNombre: desc || cat,
+                precio: Number(fila.precio) || 0,
+                talles: inferirTalles(desc, tipo),
+                imagenUrl: String(fila.imagen_url || '').trim()
+            };
+        }
+
+        async function cargarCatalogoSupabase() {
+            if (!clienteSupabase) {
+                $('estadoCatalogo').textContent = 'Mostrando catálogo local.';
+                return;
+            }
+            $('estadoCatalogo').textContent = 'Cargando catálogo...';
+            try {
+                const { data, error } = await clienteSupabase.rpc('obtener_catalogo', {
+                    p_tienda: TIENDA_IDENTIFICADOR
+                });
+
+                if (error) throw error;
+                const filas = Array.isArray(data) ? data.filter(x => x.activo !== false) : [];
+                if (filas.length) {
+                    prendas = filas.map(mapearFilaCatalogo);
+                    $('estadoCatalogo').textContent = '';
+                } else {
+                    $('estadoCatalogo').textContent = 'Todavía no hay prendas cargadas en Supabase para MT Ropa; mostrando base de ejemplo.';
+                }
+            } catch (e) {
+                $('estadoCatalogo').textContent = 'No se pudo consultar Supabase; mostrando catálogo local.';
+            }
+        }
 
         // ---------- Catálogo ----------
 
         function armarFiltros() {
             const cats = ['Todas', ...new Set(prendas.map(p => p.cat))];
+            if (!cats.includes(categoria)) categoria = 'Todas';
             $('filtros').replaceChildren(...cats.map(c => {
                 const b = document.createElement('button');
                 b.type = 'button';
@@ -559,7 +657,18 @@
 
             const arte = document.createElement('div');
             arte.className = 'prenda-arte';
-            arte.innerHTML = dibujo(p.tipo, p.color);
+            if (p.imagenUrl) {
+                const img = document.createElement('img');
+                img.src = p.imagenUrl;
+                img.alt = p.nombre;
+                img.loading = 'lazy';
+                img.addEventListener('error', () => {
+                    arte.innerHTML = dibujo(p.tipo, p.color);
+                });
+                arte.appendChild(img);
+            } else {
+                arte.innerHTML = dibujo(p.tipo, p.color);
+            }
 
             const info = document.createElement('div');
             info.className = 'prenda-info';
@@ -629,14 +738,14 @@
         // ---------- Carrito ----------
 
         function guardar() {
-            try { localStorage.setItem('mtropa_carrito', JSON.stringify(carrito)); } catch (e) { /* sin almacenamiento */ }
+            try { localStorage.setItem('mtropa_carrito', JSON.stringify(carrito)); } catch (e) {}
         }
 
         function cargar() {
             try {
                 const datos = JSON.parse(localStorage.getItem('mtropa_carrito') || '[]');
                 if (Array.isArray(datos)) {
-                    carrito = datos.filter(i => prendas.some(p => p.id === i.id) && i.cant > 0);
+                    carrito = datos.filter(i => i && i.id && i.cant > 0);
                 }
             } catch (e) { carrito = []; }
         }
@@ -670,10 +779,11 @@
 
             let total = 0;
             let unidades = 0;
-            let mensaje = 'Hola! Quiero hacer este pedido:\n';
+            let mensaje = 'Hola! Quiero hacer este pedido en MT Ropa:\n';
 
             carrito.forEach(item => {
                 const p = prendas.find(x => x.id === item.id);
+                if (!p) return;
                 const sub = p.precio * item.cant;
                 total += sub;
                 unidades += item.cant;
@@ -723,10 +833,10 @@
 
             $('cuenta').textContent = unidades;
             $('total').textContent = fmt(total);
-            $('vacio').hidden = carrito.length > 0;
+            $('vacio').hidden = unidades > 0;
 
             const pedir = $('pedir');
-            if (carrito.length) {
+            if (unidades > 0) {
                 pedir.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensaje);
                 pedir.setAttribute('aria-disabled', 'false');
             } else {
@@ -734,6 +844,45 @@
                 pedir.setAttribute('aria-disabled', 'true');
             }
         }
+
+        $('pedir').addEventListener('click', async (e) => {
+            if ($('pedir').getAttribute('aria-disabled') === 'true') {
+                e.preventDefault();
+                return;
+            }
+            if (!clienteSupabase || !carrito.length) return;
+
+            const detalleItems = carrito.map((item) => {
+                const p = prendas.find((x) => x.id === item.id);
+                const precio = p ? Number(p.precio) || 0 : 0;
+                return {
+                    id: item.id,
+                    nombre: p ? p.nombre : item.id,
+                    talle: item.talle || null,
+                    cant: item.cant,
+                    precio,
+                    subtotal: precio * item.cant
+                };
+            });
+
+            const totalCalculado = detalleItems.reduce((acc, x) => acc + x.subtotal, 0);
+            const urlActual = $('pedir').href;
+            let textoWa = '';
+            try {
+                textoWa = new URL(urlActual).searchParams.get('text') || '';
+            } catch (_) {}
+
+            try {
+                await clienteSupabase.rpc('registrar_pedido_whatsapp', {
+                    p_tienda_identificador: TIENDA_IDENTIFICADOR,
+                    p_items: detalleItems,
+                    p_total: totalCalculado,
+                    p_mensaje_whatsapp: textoWa
+                });
+            } catch (_) {
+                // No frenar la apertura de WhatsApp si falla el registro
+            }
+        });
 
         // ---------- Abrir y cerrar el panel ----------
 
@@ -761,10 +910,16 @@
 
         // ---------- Inicio ----------
 
-        cargar();
-        armarFiltros();
-        mostrar();
-        dibujarCarrito();
+        (async function iniciar() {
+            cargar();
+            armarFiltros();
+            mostrar();
+            dibujarCarrito();
+            await cargarCatalogoSupabase();
+            armarFiltros();
+            mostrar();
+            dibujarCarrito();
+        })();
     </script>
 </body>
 </html>
