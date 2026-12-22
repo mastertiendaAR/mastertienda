@@ -218,11 +218,9 @@ h2::before {
     justify-content: center;
     border: 1px solid rgba(255,255,255,.07);
     border-radius: 14px;
-    background:
-        radial-gradient(circle, #292338, #15131d);
+    background: #ffffff;
     color: var(--suave);
     font-size: 3rem;
-    background: #ffffff;
 }
 
 .foto img {
@@ -1412,21 +1410,16 @@ footer {
     <footer>© 2026 Mt Bebidas</footer>
 
     <script>
-        // Las fotos van en la misma carpeta que index.html. Para cambiar una, poné el nombre del archivo en 'imagen'.
-
-        const NUMERO_WHATSAPP = '5491144171382';
-        // Identificador de esta tienda en Supabase (columna "identificador" de la tabla tiendas).
+        const NUMERO_WHATSAPP = '5491127063086';
         const TIENDA = 'mtbebidas';
         const NOMBRE_NEGOCIO = 'mtbebidas';
 
-        // 1) Imágenes de presentación
         const portada = [
             { nombre: 'Sky Berry + Monster', imagen: 'Sky Berry + Monster.png' },
             { nombre: 'Fernet Branca + Coca-Cola', imagen: 'Fernet Branca + Coca-Cola.png' },
             { nombre: 'Sky Berry + Baggio multifruta', imagen: 'Sky Berry + Baggio multifruta.png' }
         ];
 
-        // 2) Combos y bebidas disponibles
         const extras = [
             { nombre: 'Monster 473 cc', precio: 3400, clavePrecio: 'extra_monster', imagen: 'Sky Berry + Monster.png' },
             { nombre: 'Speed XL 473 cc', precio: 2800, clavePrecio: 'extra_speed_xl', imagen: 'Sky Berry + Speed XL.png' },
@@ -1482,8 +1475,6 @@ footer {
 
         const imagenVaso = 'vaso.png';
 
-        // 3) Configuración visual de los productos individuales.
-        // Los productos y sus precios se obtienen desde Supabase.
         const configuracionProductos = [
             { emoji: '🥃', nombre: 'Fernet Branca', detalle: '450 cc', clavePrecio: 'fernet_branca_450', imagen: 'branca.png' },
             { emoji: '🥤', nombre: 'Coca-Cola', detalle: '2,25 L', clavePrecio: 'coca_cola_225', imagen: 'coca.png' },
@@ -1937,7 +1928,6 @@ footer {
         }
 
         const grilla = $('grillaProductos');
-        // ---- Buscador de productos ----
 
         const buscador = $('buscadorProductos');
         const limpiarBusqueda = $('limpiarBusqueda');
@@ -1956,6 +1946,7 @@ footer {
 
             Array.from(grilla.children).forEach((card, i) => {
                 const producto = productos[i];
+                if (!producto) return;
 
                 const nombre = normalizarTexto(producto.nombre);
                 const detalle = normalizarTexto(producto.detalle);
@@ -2196,8 +2187,6 @@ footer {
             SUPABASE_PUBLISHABLE_KEY
         );
 
-        // ---- Registrar pedido en Supabase y enviar por WhatsApp ----
-
         let envioActual = null;
         let enviandoPedido = false;
 
@@ -2349,6 +2338,27 @@ footer {
                     envioActual.totalFinal
                 );
 
+                // Registrar en pedidos_whatsapp para la pestaña de Pedidos del panel
+                try {
+                    const itemsWa = carrito.map(item => ({
+                        id: item.nombre,
+                        nombre: item.nombre,
+                        talle: null,
+                        cant: item.cant,
+                        precio: item.precio,
+                        subtotal: item.precio * item.cant
+                    }));
+
+                    await supabaseClient.rpc('registrar_pedido_whatsapp', {
+                        p_tienda_identificador: TIENDA,
+                        p_items: itemsWa,
+                        p_total: envioActual.totalFinal,
+                        p_mensaje_whatsapp: mensaje
+                    });
+                } catch (_) {
+                    // No frenar la apertura de WhatsApp si falla el registro
+                }
+
                 const url = 'https://wa.me/' + numero + '?text=' +
                     encodeURIComponent(mensaje);
 
@@ -2459,28 +2469,22 @@ footer {
                     objeto.precio = obtenerPrecio(objeto.clavePrecio);
                 }
 
-                // Precios de los acompañantes generales.
                 extras.forEach(actualizarPrecio);
 
-                // Precios base y acompañantes particulares de cada combo.
                 bases.forEach(base => {
                     base.precioBase = obtenerPrecio(base.clavePrecio);
                     base.acomp.forEach(actualizarPrecio);
                 });
 
-                // Precios comunes de hielo y vaso.
                 precioHielo = obtenerPrecio('hielo');
                 precioVaso = obtenerPrecio('vaso');
 
                 $('precioVaso').textContent = fmt(precioVaso);
 
-                // Conservar la presentación de los productos que ya existían.
                 const configuraciones = new Map(
                     configuracionProductos.map(p => [p.clavePrecio, p])
                 );
 
-                // Cargar registros activos de categoría "producto" (normalizando espacios y mayúsculas)
-                // e incorporar automáticamente los productos nuevos que aún no estén configurados.
                 productos = data
                     .filter(item => String(item.categoria || '').trim().toLowerCase() === 'producto')
                     .map(item => {
@@ -2496,7 +2500,6 @@ footer {
                         };
                     });
 
-                // Actualizar el armador de combos.
                 estado.cantidadesAcomp = estado.base.acomp.map(() => 0);
 
                 renderBase();
@@ -2505,7 +2508,6 @@ footer {
                 renderHielo();
                 actualizar();
 
-                // Mostrar los productos individuales.
                 grilla.replaceChildren();
 
                 productos.forEach(p => {
@@ -2529,7 +2531,6 @@ footer {
         }
 
         iniciarCatalogo();
-
     </script>
 </body>
 </html>
