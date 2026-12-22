@@ -16,6 +16,7 @@
       --primario-hover: #4849c8;
       --rojo: #d94b58;
       --verde: #16865b;
+      --ambar: #a86b00;
       --sombra: 0 8px 28px rgba(28, 35, 58, .06);
       font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -50,7 +51,7 @@
     aside .marca { margin: 0 8px 36px; }
     aside .marca p { color: #aeb2c5; }
     .nav-titulo { color: #9298b1; text-transform: uppercase; letter-spacing: .08em; font-size: 10px; font-weight: 750; padding: 0 12px; margin-bottom: 10px; }
-    .nav-item { border: 0; color: #d8daE5; background: transparent; text-align: left; padding: 12px; border-radius: 9px; margin: 2px 0; }
+    .nav-item { border: 0; color: #d8dae5; background: transparent; text-align: left; padding: 12px; border-radius: 9px; margin: 2px 0; }
     .nav-item.activo { background: #343851; color: white; }
     .nav-item:disabled { opacity: .45; cursor: default; }
     .aside-abajo { margin-top: auto; color: #aeb2c5; font-size: 12px; padding: 12px; line-height: 1.5; }
@@ -70,23 +71,28 @@
     .panel-cabecera p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
     .filtros { display: flex; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--borde); }
     .filtros input { max-width: 320px; }
-    .filtros select { max-width: 190px; }
+    .filtros select { max-width: 210px; }
     .tabla-contenedor { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 650px; }
-    th, td { text-align: left; padding: 14px 20px; border-bottom: 1px solid #f0f1f5; font-size: 13px; }
+    th, td { text-align: left; padding: 14px 20px; border-bottom: 1px solid #f0f1f5; font-size: 13px; vertical-align: top; }
     th { color: var(--muted); font-weight: 650; background: #fcfcfe; }
     td strong { font-weight: 650; }
     .estado { display: inline-block; padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-    .estado.activo { color: var(--verde); background: #e9f7f0; }
-    .estado.inactivo { color: #777f91; background: #f0f1f5; }
+    .estado.activo, .estado.confirmado, .estado.enviado { color: var(--verde); background: #e9f7f0; }
+    .estado.inactivo, .estado.cancelado { color: #777f91; background: #f0f1f5; }
+    .estado.pendiente { color: var(--ambar); background: #fff6e5; }
     .acciones { display: flex; flex-wrap: wrap; gap: 7px; }
     .acciones button { padding: 7px 9px; font-size: 11px; }
     .vacio { text-align: center; padding: 42px 20px; color: var(--muted); font-size: 13px; }
-    .modal-fondo { position: fixed; inset: 0; background: rgba(22,25,40,.45); display: grid; place-items: center; padding: 20px; z-index: 5; }
-    .modal { background: white; width: min(480px, 100%); max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 24px; box-shadow: 0 20px 70px rgba(0,0,0,.2); }
+    .modal-fondo { position: fixed; inset: 0; background: rgba(22,25,40,.48); display: grid; place-items: center; padding: 20px; z-index: 20; }
+    .modal { background: white; width: min(520px, 100%); max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 24px; box-shadow: 0 20px 70px rgba(0,0,0,.22); }
     .modal h3 { margin: 0 0 6px; }
     .modal .subtitulo { margin-bottom: 16px; }
+    .modal-alerta { width: min(420px, 100%); border-top: 4px solid var(--rojo); }
+    .alerta-icono { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #fff0f1; color: var(--rojo); font-weight: 800; font-size: 20px; margin-bottom: 14px; }
+    .pre-mensaje { white-space: pre-wrap; background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 14px; font-size: 12px; line-height: 1.5; margin: 12px 0 0; }
     .vista-previa-imagen { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid var(--borde); margin-top: 10px; background: var(--fondo); }
+    .grid-permisos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-top: 10px; }
     .modal-acciones { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
     .aviso { padding: 13px 15px; border-radius: 9px; background: #f1f2ff; color: #4849a7; font-size: 12px; line-height: 1.5; margin: 18px 20px; }
     @media (max-width: 850px) {
@@ -105,6 +111,7 @@
       .filtros input, .filtros select { max-width: none; }
       .panel-cabecera { align-items: flex-start; flex-direction: column; }
       .login-card { padding: 25px; }
+      .grid-permisos { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -136,8 +143,9 @@
       </div>
       <div class="nav-titulo">Menú principal</div>
       <nav>
-        <button class="nav-item activo" type="button">▦ &nbsp; Productos</button>
-        <button class="nav-item" type="button" disabled title="Próximamente">▤ &nbsp; Pedidos</button>
+        <button id="navProductos" class="nav-item activo" type="button">▦ &nbsp; Productos</button>
+        <button id="navPedidos" class="nav-item" type="button">▤ &nbsp; Pedidos</button>
+        <button id="navAdmins" class="nav-item oculto" type="button">👥 &nbsp; Administradores</button>
         <button class="nav-item" type="button" disabled title="Próximamente">▧ &nbsp; Fotografías</button>
         <button class="nav-item" type="button" disabled title="Próximamente">⚙ &nbsp; Mi comercio</button>
       </nav>
@@ -147,48 +155,120 @@
     <main>
       <div class="contenido">
         <div class="barra-superior">
-          <div><h2>Productos</h2><p class="subtitulo" style="margin:6px 0 0">Administrá el catálogo de tu comercio.</p></div>
+          <div>
+            <h2 id="tituloSeccion">Productos</h2>
+            <p id="subtituloSeccion" class="subtitulo" style="margin:6px 0 0">Administrá el catálogo de tu comercio.</p>
+          </div>
           <div class="usuario"><span id="correoUsuario"></span><button id="btnSalir" class="btn btn-secundario" type="button">Cerrar sesión</button></div>
         </div>
 
-        <label for="selectorTienda">Comercio</label>
-        <select id="selectorTienda" class="selector-tienda">
-          <option value="">Cargando comercios...</option>
-        </select>
-
-        <div class="tarjetas">
-          <div class="tarjeta"><small>Total de productos</small><strong id="totalProductos">—</strong></div>
-          <div class="tarjeta"><small>Productos activos</small><strong id="productosActivos">—</strong></div>
-          <div class="tarjeta"><small>Categorías</small><strong id="totalCategorias">—</strong></div>
+        <div id="bloqueSelectorTienda">
+          <label for="selectorTienda">Comercio</label>
+          <select id="selectorTienda" class="selector-tienda">
+            <option value="">Cargando comercios...</option>
+          </select>
         </div>
 
-        <section class="panel">
-          <div class="panel-cabecera">
-            <div><h3>Catálogo de productos</h3><p>Los cambios se aplicarán únicamente al comercio seleccionado.</p></div>
-            <button id="btnNuevo" class="btn btn-principal" type="button">＋ Nuevo producto</button>
+        <!-- VISTA PRODUCTOS -->
+        <div id="vistaProductos">
+          <div class="tarjetas">
+            <div class="tarjeta"><small>Total de productos</small><strong id="totalProductos">—</strong></div>
+            <div class="tarjeta"><small>Productos activos</small><strong id="productosActivos">—</strong></div>
+            <div class="tarjeta"><small>Categorías</small><strong id="totalCategorias">—</strong></div>
           </div>
-          <div class="filtros">
-            <input id="busqueda" type="search" placeholder="Buscar producto...">
-            <select id="filtroCategoria"><option value="">Todas las categorías</option></select>
-            <select id="filtroEstado">
-              <option value="">Todos los estados</option>
-              <option value="true">Activos</option>
-              <option value="false">Inactivos</option>
-            </select>
+
+          <section class="panel">
+            <div class="panel-cabecera">
+              <div><h3>Catálogo de productos</h3><p>Los cambios se aplicarán únicamente al comercio seleccionado.</p></div>
+              <button id="btnNuevo" class="btn btn-principal" type="button">＋ Nuevo producto</button>
+            </div>
+            <div class="filtros">
+              <input id="busqueda" type="search" placeholder="Buscar producto...">
+              <select id="filtroCategoria"><option value="">Todas las categorías</option></select>
+              <select id="filtroEstado">
+                <option value="">Todos los estados</option>
+                <option value="true">Activos</option>
+                <option value="false">Inactivos</option>
+              </select>
+            </div>
+            <div class="tabla-contenedor">
+              <table>
+                <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaProductos"><tr><td colspan="5" class="vacio">Iniciá sesión para cargar el catálogo.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="aviso">Los cambios del catálogo se guardan directamente en Supabase y se aplican únicamente al comercio seleccionado.</div>
+          </section>
+        </div>
+
+        <!-- VISTA PEDIDOS WHATSAPP -->
+        <div id="vistaPedidos" class="oculto">
+          <div class="tarjetas">
+            <div class="tarjeta"><small>Pedidos registrados</small><strong id="totalPedidos">—</strong></div>
+            <div class="tarjeta"><small>Pendientes</small><strong id="pedidosPendientes">—</strong></div>
+            <div class="tarjeta"><small>Monto acumulado (confirmados)</small><strong id="montoPedidos">—</strong></div>
           </div>
-          <div class="tabla-contenedor">
-            <table>
-              <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
-              <tbody id="tablaProductos"><tr><td colspan="5" class="vacio">Iniciá sesión para cargar el catálogo.</td></tr></tbody>
-            </table>
-          </div>
-          <div class="aviso">Los cambios del catálogo se guardan directamente en Supabase y se aplican únicamente al comercio seleccionado.</div>
-        </section>
+
+          <section class="panel">
+            <div class="panel-cabecera">
+              <div><h3>Pedidos enviados por WhatsApp</h3><p>Separados por comercio (MT Bebidas y MT Ropa) al abrir el enlace de pedido.</p></div>
+              <button id="btnRefrescarPedidos" class="btn btn-secundario" type="button">Actualizar</button>
+            </div>
+            <div class="filtros">
+              <input id="busquedaPedido" type="search" placeholder="Buscar en mensaje o ítems...">
+              <select id="filtroEstadoPedido">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmado">Confirmado</option>
+                <option value="enviado">Enviado</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div class="tabla-contenedor">
+              <table>
+                <thead><tr><th>Fecha</th><th>Resumen</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaPedidos"><tr><td colspan="5" class="vacio">Seleccioná un comercio para ver sus pedidos.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="aviso">El monto acumulado solo contabiliza pedidos confirmados.</div>
+          </section>
+        </div>
+
+        <!-- VISTA ADMINISTRADORES (SOLO PROPIETARIO) -->
+        <div id="vistaAdmins" class="oculto">
+          <section class="panel">
+            <div class="panel-cabecera">
+              <div><h3>Propietarios y administradores</h3><p>Creá cuentas nuevas con contraseña o editá permisos granulares.</p></div>
+              <button id="btnNuevoAdmin" class="btn btn-principal" type="button">＋ Nuevo administrador</button>
+            </div>
+            <div class="tabla-contenedor">
+              <table>
+                <thead><tr><th>Correo</th><th>Comercio</th><th>Rol</th><th>Permisos</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaAdmins"><tr><td colspan="5" class="vacio">Cargando administradores...</td></tr></tbody>
+              </table>
+            </div>
+            <div class="aviso">La creación de usuarios con contraseña utiliza la Edge Function <strong>crear-admin</strong> en Supabase para mantener la clave <code>service_role</code> protegida en el servidor.</div>
+          </section>
+        </div>
+
         <div id="mensajeApp" class="mensaje" role="status"></div>
       </div>
     </main>
   </div>
 
+  <!-- MODAL EMERGENTE: SIN PERMISOS -->
+  <div id="modalPermisoFondo" class="modal-fondo oculto" role="dialog" aria-modal="true" aria-labelledby="tituloModalPermiso">
+    <div class="modal modal-alerta">
+      <div class="alerta-icono">!</div>
+      <h3 id="tituloModalPermiso">Permisos insuficientes</h3>
+      <p id="textoModalPermiso" class="subtitulo" style="margin-bottom:0">No podés completar esta acción porque no tenés los permisos necesarios.</p>
+      <div class="modal-acciones">
+        <button id="btnCerrarPermiso" class="btn btn-principal" type="button">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRODUCTO -->
   <div id="modalFondo" class="modal-fondo oculto">
     <div class="modal">
       <h3 id="tituloModal">Nuevo producto</h3>
@@ -197,18 +277,13 @@
         <label for="productoNombre">Nombre</label>
         <input id="productoNombre" required maxlength="120">
         <label for="productoClave">Clave</label>
-        <input id="productoClave" required maxlength="120" placeholder="Ej.: coca-2l">
+        <input id="productoClave" required maxlength="120" placeholder="Ej.: coca-2l o remera-oversize">
         <label for="productoCategoria">Categoría</label>
         <select id="productoCategoria" required>
           <option value="">Seleccioná una categoría</option>
-          <option value="producto">Producto</option>
-          <option value="combo">Combo</option>
-          <option value="acompanante">Acompañante</option>
-          <option value="adicional">Adicional</option>
-          <option value="extra">Extra</option>
         </select>
         <label for="productoDescripcion">Descripción (opcional)</label>
-        <input id="productoDescripcion" maxlength="200" placeholder="Ej.: 450 cc o pack x4 latas">
+        <input id="productoDescripcion" maxlength="200" placeholder="Ej.: 1 L o talle M / algodón">
         <label for="productoPrecio">Precio</label>
         <input id="productoPrecio" type="number" min="0" step="0.01" required>
         <label for="productoImagen">Foto del producto</label>
@@ -224,71 +299,257 @@
     </div>
   </div>
 
+  <!-- MODAL DETALLE PEDIDO -->
+  <div id="modalPedidoFondo" class="modal-fondo oculto">
+    <div class="modal">
+      <h3>Detalle del pedido WhatsApp</h3>
+      <p id="metaPedido" class="subtitulo"></p>
+      <div id="detallePedidoMensaje" class="pre-mensaje"></div>
+      <div class="modal-acciones">
+        <button id="btnCerrarPedido" class="btn btn-principal" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADMINISTRADOR -->
+  <div id="modalAdminFondo" class="modal-fondo oculto">
+    <div class="modal">
+      <h3 id="tituloModalAdmin">Nuevo administrador</h3>
+      <p class="subtitulo">Configurá la cuenta, el comercio y los permisos.</p>
+      <form id="formAdmin">
+        <label for="adminEmail">Correo electrónico</label>
+        <input id="adminEmail" type="email" required placeholder="dueno@comercio.com">
+        <div id="bloqueAdminPassword">
+          <label for="adminPassword">Contraseña inicial (opcional si ya existe en Auth)</label>
+          <input id="adminPassword" type="password" minlength="6" placeholder="Mínimo 6 caracteres">
+        </div>
+        <label for="adminTienda">Comercio</label>
+        <select id="adminTienda" required>
+          <option value="72910e12-e528-48f2-afcf-e0a36cecb995">MT Bebidas</option>
+          <option value="d65fa7d2-66ef-4be9-839a-4c00d98ca67a">MT Ropa</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:9px;font-weight:650">
+          <input id="adminEsPropietario" type="checkbox" style="width:auto"> Propietario (acceso total)
+        </label>
+        <div class="grid-permisos">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:0"><input id="permVerProd" type="checkbox" checked style="width:auto"> Ver productos</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:0"><input id="permGestProd" type="checkbox" checked style="width:auto"> Gestionar productos</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:0"><input id="permElimProd" type="checkbox" style="width:auto"> Eliminar productos</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:0"><input id="permVerPed" type="checkbox" checked style="width:auto"> Ver pedidos</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:0"><input id="permGestPed" type="checkbox" checked style="width:auto"> Gestionar pedidos</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:0"><input id="permElimPed" type="checkbox" style="width:auto"> Eliminar pedidos</label>
+        </div>
+        <div class="modal-acciones">
+          <button id="btnCancelarAdmin" class="btn btn-secundario" type="button">Cancelar</button>
+          <button id="btnGuardarAdmin" class="btn btn-principal" type="submit">Guardar</button>
+        </div>
+      </form>
+      <div id="mensajeModalAdmin" class="mensaje"></div>
+    </div>
+  </div>
+
 <script>
   const SUPABASE_URL = "https://inopyaiisruyqdlhibkt.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z";
 
+  const NOMBRES_TIENDAS = {
+    "72910e12-e528-48f2-afcf-e0a36cecb995": "MT Bebidas",
+    "d65fa7d2-66ef-4be9-839a-4c00d98ca67a": "MT Ropa"
+  };
+
+  const CATEGORIAS_POR_TIENDA = {
+    "72910e12-e528-48f2-afcf-e0a36cecb995": [
+      { valor: "producto", texto: "Producto" },
+      { valor: "combo", texto: "Combo" },
+      { valor: "acompanante", texto: "Acompañante" },
+      { valor: "adicional", texto: "Adicional" },
+      { valor: "extra", texto: "Extra" }
+    ],
+    "d65fa7d2-66ef-4be9-839a-4c00d98ca67a": [
+      { valor: "remera", texto: "Remera" },
+      { valor: "buzo", texto: "Buzo" },
+      { valor: "pantalon", texto: "Pantalón" },
+      { valor: "short", texto: "Short" },
+      { valor: "gorra", texto: "Gorra" },
+      { valor: "campera", texto: "Campera" },
+      { valor: "calzado", texto: "Calzado" },
+      { valor: "accesorio", texto: "Accesorio" }
+    ]
+  };
+
+  const CATEGORIAS_POR_DEFECTO = CATEGORIAS_POR_TIENDA["72910e12-e528-48f2-afcf-e0a36cecb995"];
+
   const clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   let usuarioActual = null;
+  let esPropietario = false;
+  let permisosActuales = {
+    puede_ver_productos: false,
+    puede_gestionar_productos: false,
+    puede_eliminar_productos: false,
+    puede_ver_pedidos: false,
+    puede_gestionar_pedidos: false,
+    puede_eliminar_pedidos: false
+  };
   let tiendas = [];
   let productos = [];
+  let pedidos = [];
+  let administradores = [];
+  let pestanaActiva = "productos";
   let productoEnEdicion = null;
+  let adminEnEdicion = null;
   let vistaPreviaObjetoUrl = null;
 
   const TAMANO_MAXIMO_IMAGEN_BYTES = 5 * 1024 * 1024;
-  const EXTENSIONES_IMAGEN = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp"
-  };
+  const EXTENSIONES_IMAGEN = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
   const $ = (id) => document.getElementById(id);
   const mostrar = (id) => $(id).classList.remove("oculto");
   const ocultar = (id) => $(id).classList.add("oculto");
-  const mensaje = (id, texto, tipo = "") => {
-    $(id).textContent = texto;
-    $(id).className = "mensaje " + tipo;
-  };
+  const mensaje = (id, texto, tipo = "") => { $(id).textContent = texto; $(id).className = "mensaje " + tipo; };
   const tiendaSeleccionada = () => $("selectorTienda").value;
+  const formatoARS = (n) => Number(n || 0).toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 });
 
-  function limpiarVistaPreviaTemporal() {
-    if (vistaPreviaObjetoUrl) {
-      URL.revokeObjectURL(vistaPreviaObjetoUrl);
-      vistaPreviaObjetoUrl = null;
+  function mostrarAlertaSinPermiso(accion = "completar esta acción") {
+    const texto = `No podés ${accion} porque no tenés los permisos necesarios.`;
+    mensaje("mensajeApp", texto, "error");
+    $("textoModalPermiso").textContent = texto;
+    mostrar("modalPermisoFondo");
+    $("btnCerrarPermiso").focus();
+  }
+
+  $("btnCerrarPermiso").addEventListener("click", () => ocultar("modalPermisoFondo"));
+  $("modalPermisoFondo").addEventListener("click", (e) => {
+    if (e.target === $("modalPermisoFondo")) ocultar("modalPermisoFondo");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("modalPermisoFondo").classList.contains("oculto")) {
+      ocultar("modalPermisoFondo");
+    }
+  });
+
+  function tienePermiso(permiso) {
+    if (esPropietario) return true;
+    return Boolean(permisosActuales?.[permiso]);
+  }
+
+  function exigirPermiso(permiso, accion) {
+    if (tienePermiso(permiso)) return true;
+    mostrarAlertaSinPermiso(accion);
+    return false;
+  }
+
+  function esErrorDePermiso(msg = "") {
+    return /permission denied|insufficient_privilege|row-level security|acceso denegado|no tiene permiso/i.test(msg);
+  }
+
+  async function cargarPermisosTienda(tiendaId) {
+    permisosActuales = {
+      puede_ver_productos: false,
+      puede_gestionar_productos: false,
+      puede_eliminar_productos: false,
+      puede_ver_pedidos: false,
+      puede_gestionar_pedidos: false,
+      puede_eliminar_pedidos: false
+    };
+    if (!tiendaId) return;
+    if (esPropietario) {
+      permisosActuales = {
+        puede_ver_productos: true,
+        puede_gestionar_productos: true,
+        puede_eliminar_productos: true,
+        puede_ver_pedidos: true,
+        puede_gestionar_pedidos: true,
+        puede_eliminar_pedidos: true
+      };
+      return;
+    }
+    const { data, error } = await clienteSupabase.rpc("mis_permisos_tienda", { p_tienda_id: tiendaId });
+    if (!error && Array.isArray(data) && data[0]) {
+      permisosActuales = {
+        puede_ver_productos: Boolean(data[0].puede_ver_productos),
+        puede_gestionar_productos: Boolean(data[0].puede_gestionar_productos),
+        puede_eliminar_productos: Boolean(data[0].puede_eliminar_productos),
+        puede_ver_pedidos: Boolean(data[0].puede_ver_pedidos),
+        puede_gestionar_pedidos: Boolean(data[0].puede_gestionar_pedidos),
+        puede_eliminar_pedidos: Boolean(data[0].puede_eliminar_pedidos)
+      };
     }
   }
 
+  function cambiarPestana(pestana) {
+    if (pestana === "admins" && !esPropietario) {
+      mostrarAlertaSinPermiso("administrar propietarios o administradores");
+      return;
+    }
+    pestanaActiva = pestana;
+    $("navProductos").classList.toggle("activo", pestana === "productos");
+    $("navPedidos").classList.toggle("activo", pestana === "pedidos");
+    $("navAdmins").classList.toggle("activo", pestana === "admins");
+
+    ocultar("vistaProductos");
+    ocultar("vistaPedidos");
+    ocultar("vistaAdmins");
+
+    if (pestana === "productos") {
+      mostrar("bloqueSelectorTienda");
+      $("tituloSeccion").textContent = "Productos";
+      $("subtituloSeccion").textContent = "Administrá el catálogo de tu comercio.";
+      mostrar("vistaProductos");
+      cargarProductos();
+    } else if (pestana === "pedidos") {
+      mostrar("bloqueSelectorTienda");
+      $("tituloSeccion").textContent = "Pedidos";
+      $("subtituloSeccion").textContent = "Pedidos enviados por WhatsApp para el comercio seleccionado.";
+      mostrar("vistaPedidos");
+      cargarPedidos();
+    } else {
+      ocultar("bloqueSelectorTienda");
+      $("tituloSeccion").textContent = "Administradores";
+      $("subtituloSeccion").textContent = "Gestión de propietarios, administradores y permisos.";
+      mostrar("vistaAdmins");
+      cargarAdministradores();
+    }
+  }
+
+  $("navProductos").addEventListener("click", () => cambiarPestana("productos"));
+  $("navPedidos").addEventListener("click", () => cambiarPestana("pedidos"));
+  $("navAdmins").addEventListener("click", () => cambiarPestana("admins"));
+  $("btnRefrescarPedidos").addEventListener("click", cargarPedidos);
+
+  function poblarCategoriasModal(tiendaId, categoriaActual = "") {
+    const select = $("productoCategoria");
+    const lista = [...(CATEGORIAS_POR_TIENDA[tiendaId] || CATEGORIAS_POR_DEFECTO)];
+    if (categoriaActual && !lista.some(c => c.valor === categoriaActual)) {
+      lista.unshift({ valor: categoriaActual, texto: categoriaActual });
+    }
+    select.innerHTML = '<option value="">Seleccioná una categoría</option>';
+    lista.forEach(({ valor, texto }) => {
+      const opt = document.createElement("option");
+      opt.value = valor; opt.textContent = texto;
+      select.appendChild(opt);
+    });
+    select.value = categoriaActual || "";
+  }
+
+  function limpiarVistaPreviaTemporal() {
+    if (vistaPreviaObjetoUrl) { URL.revokeObjectURL(vistaPreviaObjetoUrl); vistaPreviaObjetoUrl = null; }
+  }
   function establecerVistaPreviaImagen(url) {
     limpiarVistaPreviaTemporal();
     const img = $("vistaPreviaImagen");
-    if (url) {
-      img.src = url;
-      img.classList.remove("oculto");
-    } else {
-      img.removeAttribute("src");
-      img.classList.add("oculto");
-    }
+    if (url) { img.src = url; img.classList.remove("oculto"); }
+    else { img.removeAttribute("src"); img.classList.add("oculto"); }
   }
-
   function validarArchivoImagen(archivo) {
     const extension = EXTENSIONES_IMAGEN[archivo.type];
-    if (!extension) {
-      return { valido: false, error: "Formato no permitido. Seleccioná una imagen JPG, PNG o WEBP." };
-    }
-    if (archivo.size > TAMANO_MAXIMO_IMAGEN_BYTES) {
-      return { valido: false, error: "La imagen supera el tamaño máximo permitido de 5 MB." };
-    }
+    if (!extension) return { valido: false, error: "Formato no permitido. Seleccioná JPG, PNG o WEBP." };
+    if (archivo.size > TAMANO_MAXIMO_IMAGEN_BYTES) return { valido: false, error: "La imagen supera el máximo de 5 MB." };
     return { valido: true, extension };
   }
 
   $("productoImagen").addEventListener("change", (evento) => {
     const archivo = evento.target.files?.[0];
-    if (!archivo) {
-      establecerVistaPreviaImagen(productoEnEdicion?.imagen_url || "");
-      mensaje("mensajeModal", "");
-      return;
-    }
-
+    if (!archivo) { establecerVistaPreviaImagen(productoEnEdicion?.imagen_url || ""); mensaje("mensajeModal", ""); return; }
     const validacion = validarArchivoImagen(archivo);
     if (!validacion.valido) {
       evento.target.value = "";
@@ -296,7 +557,6 @@
       mensaje("mensajeModal", validacion.error, "error");
       return;
     }
-
     limpiarVistaPreviaTemporal();
     vistaPreviaObjetoUrl = URL.createObjectURL(archivo);
     const img = $("vistaPreviaImagen");
@@ -315,19 +575,15 @@
       password: $("password").value
     });
     boton.disabled = false;
-    if (error) {
-      mensaje("mensajeLogin", error.message, "error");
-      return;
-    }
+    if (error) return mensaje("mensajeLogin", error.message, "error");
     await iniciarPanel();
   });
 
   $("btnSalir").addEventListener("click", async () => {
     await clienteSupabase.auth.signOut();
-    usuarioActual = null;
-    productos = [];
-    ocultar("aplicacion");
-    mostrar("pantallaLogin");
+    usuarioActual = null; esPropietario = false; productos = []; pedidos = []; administradores = [];
+    ocultar("navAdmins");
+    ocultar("aplicacion"); mostrar("pantallaLogin");
     mensaje("mensajeLogin", "Sesión cerrada.");
   });
 
@@ -336,40 +592,46 @@
     usuarioActual = data.user;
     if (!usuarioActual) return;
     $("correoUsuario").textContent = usuarioActual.email || "";
-    ocultar("pantallaLogin");
-    mostrar("aplicacion");
+
+    const { data: propData } = await clienteSupabase.rpc("es_propietario_actual");
+    esPropietario = Boolean(propData);
+    if (esPropietario) mostrar("navAdmins");
+    else ocultar("navAdmins");
+
+    ocultar("pantallaLogin"); mostrar("aplicacion");
     await cargarTiendas();
   }
 
   async function cargarTiendas() {
     mensaje("mensajeApp", "Cargando comercios autorizados...");
     const { data, error } = await clienteSupabase.rpc("tiendas_accesibles");
-    if (error) {
-      mensaje("mensajeApp", "No se pudieron cargar los comercios: " + error.message, "error");
-      return;
-    }
+    if (error) return mensaje("mensajeApp", "No se pudieron cargar los comercios: " + error.message, "error");
     tiendas = data || [];
     $("selectorTienda").innerHTML = "";
     if (!tiendas.length) {
       $("selectorTienda").innerHTML = '<option value="">No hay comercios asignados</option>';
-      mensaje("mensajeApp", "La cuenta no tiene comercios habilitados.", "error");
-      return;
+      return mensaje("mensajeApp", "La cuenta no tiene comercios habilitados.", "error");
     }
-
     tiendas.forEach((tiendaId) => {
       const opcion = document.createElement("option");
       opcion.value = tiendaId;
-      opcion.textContent = tiendaId === "72910e12-e528-48f2-afcf-e0a36cecb995"
-        ? "MT Bebidas"
-        : "Comercio " + tiendaId;
+      opcion.textContent = NOMBRES_TIENDAS[tiendaId] || ("Comercio " + tiendaId);
       $("selectorTienda").appendChild(opcion);
     });
-
     $("selectorTienda").disabled = tiendas.length === 1;
-    await cargarProductos();
+    await cargarPermisosTienda(tiendaSeleccionada());
+    if (pestanaActiva === "pedidos") await cargarPedidos();
+    else if (pestanaActiva === "admins" && esPropietario) await cargarAdministradores();
+    else await cargarProductos();
   }
 
-  $("selectorTienda").addEventListener("change", cargarProductos);
+  $("selectorTienda").addEventListener("change", async () => {
+    await cargarPermisosTienda(tiendaSeleccionada());
+    if (pestanaActiva === "pedidos") cargarPedidos();
+    else cargarProductos();
+  });
+
+  // ---------- PRODUCTOS ----------
   $("busqueda").addEventListener("input", renderizarProductos);
   $("filtroCategoria").addEventListener("change", renderizarProductos);
   $("filtroEstado").addEventListener("change", renderizarProductos);
@@ -377,22 +639,18 @@
   async function cargarProductos() {
     const tiendaId = tiendaSeleccionada();
     if (!tiendaId) return;
-
     $("tablaProductos").innerHTML = '<tr><td colspan="5" class="vacio">Cargando productos...</td></tr>';
-
     const { data, error } = await clienteSupabase
       .from("catalogo_precios")
       .select("clave,nombre,categoria,precio,descripcion,imagen_url,activo,actualizado_en,tienda_id")
       .eq("tienda_id", tiendaId)
       .order("categoria", { ascending: true })
       .order("nombre", { ascending: true });
-
     if (error) {
       mensaje("mensajeApp", "Error al cargar productos: " + error.message, "error");
       $("tablaProductos").innerHTML = '<tr><td colspan="5" class="vacio">No se pudo cargar el catálogo.</td></tr>';
       return;
     }
-
     productos = data || [];
     actualizarFiltros();
     renderizarProductos();
@@ -403,14 +661,11 @@
     const categorias = [...new Set(productos.map(p => p.categoria).filter(Boolean))].sort();
     const anterior = $("filtroCategoria").value;
     $("filtroCategoria").innerHTML = '<option value="">Todas las categorías</option>';
-
     categorias.forEach(categoria => {
       const opcion = document.createElement("option");
-      opcion.value = categoria;
-      opcion.textContent = categoria;
+      opcion.value = categoria; opcion.textContent = categoria;
       $("filtroCategoria").appendChild(opcion);
     });
-
     $("filtroCategoria").value = categorias.includes(anterior) ? anterior : "";
   }
 
@@ -418,53 +673,316 @@
     const busqueda = $("busqueda").value.trim().toLowerCase();
     const categoria = $("filtroCategoria").value;
     const estado = $("filtroEstado").value;
-
-    const filtrados = productos.filter(p => {
-      const coincideTexto = (p.nombre || "").toLowerCase().includes(busqueda) || (p.clave || "").toLowerCase().includes(busqueda);
-      const coincideCategoria = !categoria || p.categoria === categoria;
-      const coincideEstado = estado === "" || String(p.activo) === estado;
-      return coincideTexto && coincideCategoria && coincideEstado;
-    });
-
+    const filtrados = productos.filter(p =>
+      ((p.nombre || "").toLowerCase().includes(busqueda) || (p.clave || "").toLowerCase().includes(busqueda)) &&
+      (!categoria || p.categoria === categoria) &&
+      (estado === "" || String(p.activo) === estado)
+    );
     $("totalProductos").textContent = productos.length;
     $("productosActivos").textContent = productos.filter(p => p.activo).length;
     $("totalCategorias").textContent = new Set(productos.map(p => p.categoria)).size;
 
     const tbody = $("tablaProductos");
     tbody.innerHTML = "";
-
     if (!filtrados.length) {
       tbody.innerHTML = '<tr><td colspan="5" class="vacio">No hay productos para mostrar.</td></tr>';
       return;
     }
-
     filtrados.forEach(p => {
       const fila = document.createElement("tr");
-      const precio = Number(p.precio).toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 });
-
       fila.innerHTML = `
         <td><strong></strong><div style="color:#9298a8;font-size:11px;margin-top:4px"></div></td>
         <td></td><td></td><td><span class="estado ${p.activo ? "activo" : "inactivo"}">${p.activo ? "Activo" : "Inactivo"}</span></td>
         <td><div class="acciones"><button class="btn btn-secundario editar" type="button">Editar</button><button class="btn ${p.activo ? "btn-peligro" : "btn-secundario"} estado-btn" type="button">${p.activo ? "Desactivar" : "Activar"}</button><button class="btn btn-peligro eliminar-btn" type="button">Eliminar</button></div></td>`;
-
       fila.children[0].children[0].textContent = p.nombre;
       fila.children[0].children[1].textContent = p.clave;
       fila.children[1].textContent = p.categoria;
-      fila.children[2].textContent = precio;
-
-      fila.querySelector(".editar").addEventListener("click", () => abrirModal(p));
-      fila.querySelector(".estado-btn").addEventListener("click", () => cambiarEstadoProducto(p));
-      fila.querySelector(".eliminar-btn").addEventListener("click", () => eliminarProducto(p));
-
+      fila.children[2].textContent = formatoARS(p.precio);
+      fila.querySelector(".editar").addEventListener("click", () => {
+        if (!exigirPermiso("puede_gestionar_productos", "editar productos")) return;
+        abrirModal(p);
+      });
+      fila.querySelector(".estado-btn").addEventListener("click", () => {
+        if (!exigirPermiso("puede_gestionar_productos", "cambiar el estado de productos")) return;
+        cambiarEstadoProducto(p);
+      });
+      fila.querySelector(".eliminar-btn").addEventListener("click", () => {
+        if (!exigirPermiso("puede_eliminar_productos", "eliminar productos")) return;
+        eliminarProducto(p);
+      });
       tbody.appendChild(fila);
     });
   }
 
-  $("btnNuevo").addEventListener("click", () => abrirModal(null));
-  $("btnCancelar").addEventListener("click", () => {
-    limpiarVistaPreviaTemporal();
-    ocultar("modalFondo");
+  // ---------- PEDIDOS ----------
+  $("busquedaPedido").addEventListener("input", renderizarPedidos);
+  $("filtroEstadoPedido").addEventListener("change", renderizarPedidos);
+
+  async function cargarPedidos() {
+    const tiendaId = tiendaSeleccionada();
+    if (!tiendaId) return;
+    $("tablaPedidos").innerHTML = '<tr><td colspan="5" class="vacio">Cargando pedidos...</td></tr>';
+    const { data, error } = await clienteSupabase
+      .from("pedidos_whatsapp")
+      .select("id,tienda_id,tienda_identificador,items,total,mensaje_whatsapp,estado,creado_en")
+      .eq("tienda_id", tiendaId)
+      .order("creado_en", { ascending: false })
+      .limit(200);
+    if (error) {
+      mensaje("mensajeApp", "Error al cargar pedidos: " + error.message, "error");
+      $("tablaPedidos").innerHTML = '<tr><td colspan="5" class="vacio">No se pudieron cargar los pedidos.</td></tr>';
+      return;
+    }
+    pedidos = data || [];
+    renderizarPedidos();
+    mensaje("mensajeApp", "Pedidos actualizados.", "ok");
+  }
+
+  function renderizarPedidos() {
+    const q = $("busquedaPedido").value.trim().toLowerCase();
+    const estado = $("filtroEstadoPedido").value;
+    const filtrados = pedidos.filter(ped => {
+      const texto = ((ped.mensaje_whatsapp || "") + " " + JSON.stringify(ped.items || [])).toLowerCase();
+      return (!q || texto.includes(q)) && (!estado || ped.estado === estado);
+    });
+    const montoConfirmado = pedidos.filter(p => p.estado === "confirmado").reduce((acc, p) => acc + Number(p.total || 0), 0);
+
+    $("totalPedidos").textContent = pedidos.length;
+    $("pedidosPendientes").textContent = pedidos.filter(p => p.estado === "pendiente").length;
+    $("montoPedidos").textContent = formatoARS(montoConfirmado);
+
+    const tbody = $("tablaPedidos");
+    tbody.innerHTML = "";
+    if (!filtrados.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="vacio">No hay pedidos registrados para este comercio.</td></tr>';
+      return;
+    }
+    filtrados.forEach(ped => {
+      const fila = document.createElement("tr");
+      const fecha = ped.creado_en ? new Date(ped.creado_en).toLocaleString("es-AR") : "—";
+      const items = Array.isArray(ped.items) ? ped.items : [];
+      const resumen = items.length ? items.map(i => `${i.cant}× ${i.nombre}${i.talle ? ` (${i.talle})` : ""}`).join(", ") : (ped.mensaje_whatsapp || "").split("\n")[1] || "Pedido WhatsApp";
+
+      fila.innerHTML = `
+        <td></td><td><strong></strong></td><td></td>
+        <td><span class="estado ${ped.estado || "pendiente"}"></span></td>
+        <td><div class="acciones"><button class="btn btn-secundario ver-btn" type="button">Ver mensaje</button><select class="estado-sel" style="width:auto;padding:6px 8px;font-size:11px"><option value="pendiente">pendiente</option><option value="confirmado">confirmado</option><option value="enviado">enviado</option><option value="cancelado">cancelado</option></select><button class="btn btn-peligro eliminar-pedido-btn" type="button">Eliminar</button></div></td>`;
+      fila.children[0].textContent = fecha;
+      fila.children[1].children[0].textContent = resumen;
+      fila.children[2].textContent = formatoARS(ped.total);
+      fila.children[3].children[0].textContent = ped.estado || "pendiente";
+
+      const sel = fila.querySelector(".estado-sel");
+      sel.value = ped.estado || "pendiente";
+      sel.addEventListener("change", () => {
+        if (!exigirPermiso("puede_gestionar_pedidos", "modificar pedidos")) {
+          sel.value = ped.estado || "pendiente";
+          return;
+        }
+        cambiarEstadoPedido(ped.id, sel.value);
+      });
+      fila.querySelector(".ver-btn").addEventListener("click", () => {
+        $("metaPedido").textContent = `${NOMBRES_TIENDAS[ped.tienda_id] || ped.tienda_identificador} · ${fecha} · Total: ${formatoARS(ped.total)}`;
+        $("detallePedidoMensaje").textContent = ped.mensaje_whatsapp || JSON.stringify(ped.items, null, 2);
+        mostrar("modalPedidoFondo");
+      });
+      fila.querySelector(".eliminar-pedido-btn").addEventListener("click", () => {
+        if (!exigirPermiso("puede_eliminar_pedidos", "eliminar pedidos")) return;
+        eliminarPedido(ped);
+      });
+      tbody.appendChild(fila);
+    });
+  }
+
+  async function cambiarEstadoPedido(pedidoId, nuevoEstado) {
+    const { error } = await clienteSupabase.from("pedidos_whatsapp").update({ estado: nuevoEstado }).eq("id", pedidoId);
+    if (error) {
+      if (esErrorDePermiso(error.message)) mostrarAlertaSinPermiso("modificar pedidos");
+      else mensaje("mensajeApp", "No se pudo actualizar el estado: " + error.message, "error");
+      await cargarPedidos();
+      return;
+    }
+    await cargarPedidos();
+  }
+
+  async function eliminarPedido(pedido) {
+    if (!confirm("¿Querés eliminar definitivamente este pedido?")) return;
+    const { error } = await clienteSupabase.from("pedidos_whatsapp").delete().eq("id", pedido.id);
+    if (error) {
+      if (esErrorDePermiso(error.message)) mostrarAlertaSinPermiso("eliminar pedidos");
+      else mensaje("mensajeApp", "No se pudo eliminar el pedido: " + error.message, "error");
+      return;
+    }
+    await cargarPedidos();
+    mensaje("mensajeApp", "Pedido eliminado correctamente.", "ok");
+  }
+
+  $("btnCerrarPedido").addEventListener("click", () => ocultar("modalPedidoFondo"));
+  $("modalPedidoFondo").addEventListener("click", (e) => { if (e.target === $("modalPedidoFondo")) ocultar("modalPedidoFondo"); });
+
+  // ---------- ADMINISTRADORES ----------
+  async function cargarAdministradores() {
+    $("tablaAdmins").innerHTML = '<tr><td colspan="5" class="vacio">Cargando administradores...</td></tr>';
+    const { data, error } = await clienteSupabase.rpc("listar_administradores_tiendas");
+    if (error) {
+      mensaje("mensajeApp", "Error al cargar administradores: " + error.message, "error");
+      $("tablaAdmins").innerHTML = '<tr><td colspan="5" class="vacio">No se pudo cargar la lista.</td></tr>';
+      return;
+    }
+    administradores = data || [];
+    renderizarAdministradores();
+  }
+
+  function renderizarAdministradores() {
+    const tbody = $("tablaAdmins");
+    tbody.innerHTML = "";
+    if (!administradores.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="vacio">Sin registros.</td></tr>';
+      return;
+    }
+    administradores.forEach(a => {
+      const esProp = (a.rol || "").toLowerCase() === "propietario";
+      const perms = [
+        a.puede_ver_productos && "ver_prod",
+        a.puede_gestionar_productos && "gest_prod",
+        a.puede_eliminar_productos && "elim_prod",
+        a.puede_ver_pedidos && "ver_ped",
+        a.puede_gestionar_pedidos && "gest_ped",
+        a.puede_eliminar_pedidos && "elim_ped"
+      ].filter(Boolean).join(", ") || "ninguno";
+
+      const fila = document.createElement("tr");
+      fila.innerHTML = `
+        <td><strong></strong></td>
+        <td></td>
+        <td><span class="estado ${esProp ? "activo" : "pendiente"}">${esProp ? "Propietario" : "Administrador"}</span></td>
+        <td style="font-size:12px;color:#555"></td>
+        <td><div class="acciones"><button class="btn btn-secundario editar-admin" type="button">Editar</button><button class="btn btn-peligro eliminar-admin" type="button">Quitar</button></div></td>`;
+      fila.children[0].children[0].textContent = a.email;
+      fila.children[1].textContent = NOMBRES_TIENDAS[a.tienda_id] || (a.tienda_id ? a.tienda_id : "Todos");
+      fila.children[3].textContent = esProp ? "Todos" : perms;
+      fila.querySelector(".editar-admin").addEventListener("click", () => {
+        if (!esPropietario) return mostrarAlertaSinPermiso("editar administradores");
+        abrirModalAdmin(a);
+      });
+      fila.querySelector(".eliminar-admin").addEventListener("click", () => {
+        if (!esPropietario) return mostrarAlertaSinPermiso("quitar administradores");
+        eliminarAdmin(a);
+      });
+      tbody.appendChild(fila);
+    });
+  }
+
+  $("btnNuevoAdmin").addEventListener("click", () => {
+    if (!esPropietario) return mostrarAlertaSinPermiso("crear administradores");
+    abrirModalAdmin(null);
   });
+  $("btnCancelarAdmin").addEventListener("click", () => ocultar("modalAdminFondo"));
+
+  function abrirModalAdmin(admin) {
+    adminEnEdicion = admin;
+    const esProp = (admin?.rol || "").toLowerCase() === "propietario";
+    $("tituloModalAdmin").textContent = admin ? "Editar administrador" : "Nuevo administrador";
+    $("adminEmail").value = admin?.email || "";
+    $("adminEmail").disabled = Boolean(admin);
+    $("adminPassword").value = "";
+    $("adminPassword").required = false;
+    if (admin) ocultar("bloqueAdminPassword");
+    else mostrar("bloqueAdminPassword");
+
+    $("adminTienda").value = admin?.tienda_id || "72910e12-e528-48f2-afcf-e0a36cecb995";
+    $("adminEsPropietario").checked = esProp;
+    $("permVerProd").checked = admin?.puede_ver_productos ?? true;
+    $("permGestProd").checked = admin?.puede_gestionar_productos ?? true;
+    $("permElimProd").checked = Boolean(admin?.puede_eliminar_productos);
+    $("permVerPed").checked = admin?.puede_ver_pedidos ?? true;
+    $("permGestPed").checked = admin?.puede_gestionar_pedidos ?? true;
+    $("permElimPed").checked = Boolean(admin?.puede_eliminar_pedidos);
+    mensaje("mensajeModalAdmin", "");
+    mostrar("modalAdminFondo");
+  }
+
+  $("formAdmin").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!esPropietario) return mostrarAlertaSinPermiso("guardar cambios de administradores");
+    const boton = $("btnGuardarAdmin");
+    boton.disabled = true;
+    mensaje("mensajeModalAdmin", "Guardando...");
+
+    const email = $("adminEmail").value.trim();
+    const password = $("adminPassword").value;
+    const tiendaId = $("adminTienda").value;
+    const rol = $("adminEsPropietario").checked ? "propietario" : "administrador";
+    const permisos = {
+      puede_ver_productos: $("permVerProd").checked,
+      puede_gestionar_productos: $("permGestProd").checked,
+      puede_eliminar_productos: $("permElimProd").checked,
+      puede_ver_pedidos: $("permVerPed").checked,
+      puede_gestionar_pedidos: $("permGestPed").checked,
+      puede_eliminar_pedidos: $("permElimPed").checked
+    };
+
+    try {
+      if (!adminEnEdicion) {
+        const { data: sesionData } = await clienteSupabase.auth.getSession();
+        const token = sesionData?.session?.access_token;
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/crear-admin`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ email, password, tienda_id: tiendaId, rol, ...permisos })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "No se pudo crear el administrador.");
+      } else {
+        const { error } = await clienteSupabase.rpc("guardar_administrador_tienda", {
+          p_email: email,
+          p_tienda_id: tiendaId,
+          p_rol: rol,
+          p_puede_ver_productos: permisos.puede_ver_productos,
+          p_puede_gestionar_productos: permisos.puede_gestionar_productos,
+          p_puede_eliminar_productos: permisos.puede_eliminar_productos,
+          p_puede_ver_pedidos: permisos.puede_ver_pedidos,
+          p_puede_gestionar_pedidos: permisos.puede_gestionar_pedidos,
+          p_puede_eliminar_pedidos: permisos.puede_eliminar_pedidos
+        });
+        if (error) throw error;
+      }
+
+      ocultar("modalAdminFondo");
+      await cargarAdministradores();
+      mensaje("mensajeApp", adminEnEdicion ? "Permisos actualizados." : "Administrador guardado y asignado.", "ok");
+    } catch (error) {
+      mensaje("mensajeModalAdmin", error.message || "Error al guardar.", "error");
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  async function eliminarAdmin(admin) {
+    if (!confirm(`¿Quitar acceso a ${admin.email}?`)) return;
+    const { error } = await clienteSupabase.rpc("eliminar_administrador_tienda", { p_id: admin.id });
+    if (error) {
+      if (esErrorDePermiso(error.message)) return mostrarAlertaSinPermiso("quitar administradores");
+      return mensaje("mensajeApp", error.message, "error");
+    }
+    await cargarAdministradores();
+    mensaje("mensajeApp", "Acceso eliminado.", "ok");
+  }
+
+  $("modalAdminFondo").addEventListener("click", (e) => {
+    if (e.target === $("modalAdminFondo")) ocultar("modalAdminFondo");
+  });
+
+  // ---------- MODAL PRODUCTO ----------
+  $("btnNuevo").addEventListener("click", () => {
+    if (!exigirPermiso("puede_gestionar_productos", "crear nuevos productos")) return;
+    abrirModal(null);
+  });
+  $("btnCancelar").addEventListener("click", () => { limpiarVistaPreviaTemporal(); ocultar("modalFondo"); });
 
   function abrirModal(producto) {
     productoEnEdicion = producto;
@@ -472,7 +990,7 @@
     $("productoNombre").value = producto?.nombre || "";
     $("productoClave").value = producto?.clave || "";
     $("productoClave").disabled = Boolean(producto);
-    $("productoCategoria").value = producto?.categoria || "";
+    poblarCategoriasModal(tiendaSeleccionada(), producto?.categoria || "");
     $("productoDescripcion").value = producto?.descripcion || "";
     $("productoPrecio").value = producto?.precio ?? "";
     $("productoImagen").value = "";
@@ -484,55 +1002,20 @@
 
   async function subirYGuardarImagenProducto(tiendaId, clave, archivoImagen, extension) {
     const rutaImagen = `${tiendaId}/${crypto.randomUUID()}.${extension}`;
-
-    const { error: errorSubida } = await clienteSupabase.storage
-      .from("imagenes-productos")
-      .upload(rutaImagen, archivoImagen, {
-        contentType: archivoImagen.type,
-        upsert: false
-      });
-
-    if (errorSubida) {
-      throw new Error("No se pudo subir la imagen a Storage: " + errorSubida.message);
-    }
-
-    const urlImagen = clienteSupabase.storage
-      .from("imagenes-productos")
-      .getPublicUrl(rutaImagen);
-
-    const publicUrl = urlImagen?.data?.publicUrl;
-    if (!publicUrl) {
-      throw new Error("La imagen se subió a Storage, pero no se pudo obtener su URL pública.");
-    }
-
-    const { error: errorRpc } = await clienteSupabase.rpc(
-      "guardar_imagen_producto_tienda",
-      {
-        p_tienda_id: tiendaId,
-        p_clave: clave,
-        p_imagen_url: publicUrl
-      }
-    );
-
-    if (errorRpc) {
-      throw new Error(
-        "La imagen se subió a Storage, pero no se pudo guardar su URL en el catálogo (el producto NO quedó completamente actualizado): " +
-        errorRpc.message
-      );
-    }
+    const { error: errorSubida } = await clienteSupabase.storage.from("imagenes-productos").upload(rutaImagen, archivoImagen, { contentType: archivoImagen.type, upsert: false });
+    if (errorSubida) throw new Error("No se pudo subir la imagen: " + errorSubida.message);
+    const publicUrl = clienteSupabase.storage.from("imagenes-productos").getPublicUrl(rutaImagen)?.data?.publicUrl;
+    if (!publicUrl) throw new Error("No se pudo obtener la URL pública.");
+    const { error: errorRpc } = await clienteSupabase.rpc("guardar_imagen_producto_tienda", { p_tienda_id: tiendaId, p_clave: clave, p_imagen_url: publicUrl });
+    if (errorRpc) throw new Error("No se pudo guardar la URL: " + errorRpc.message);
   }
 
   $("formProducto").addEventListener("submit", async (evento) => {
     evento.preventDefault();
-
+    if (!exigirPermiso("puede_gestionar_productos", "guardar cambios en productos")) return;
     const boton = $("btnGuardarProducto");
     const tiendaId = tiendaSeleccionada();
-
-    if (!tiendaId) {
-      mensaje("mensajeModal", "Primero seleccioná un comercio.", "error");
-      return;
-    }
-
+    if (!tiendaId) return mensaje("mensajeModal", "Seleccioná un comercio.", "error");
     const nombre = $("productoNombre").value.trim();
     const clave = $("productoClave").value.trim();
     const categoria = $("productoCategoria").value.trim();
@@ -540,97 +1023,43 @@
     const precio = Number($("productoPrecio").value);
     const activo = $("productoActivo").checked;
     const archivoImagen = $("productoImagen").files?.[0] || null;
-
-    if (!nombre || !clave || !categoria) {
-      mensaje("mensajeModal", "Completá todos los campos.", "error");
-      return;
-    }
-
-    if (!Number.isFinite(precio) || precio < 0) {
-      mensaje("mensajeModal", "Ingresá un precio válido.", "error");
-      return;
-    }
-
+    if (!nombre || !clave || !categoria) return mensaje("mensajeModal", "Completá todos los campos.", "error");
+    if (!Number.isFinite(precio) || precio < 0) return mensaje("mensajeModal", "Precio inválido.", "error");
     let validacionImagen = null;
     if (archivoImagen) {
       validacionImagen = validarArchivoImagen(archivoImagen);
-      if (!validacionImagen.valido) {
-        mensaje("mensajeModal", validacionImagen.error, "error");
-        return;
-      }
+      if (!validacionImagen.valido) return mensaje("mensajeModal", validacionImagen.error, "error");
     }
-
     boton.disabled = true;
-    mensaje("mensajeModal", "Guardando producto...");
-
+    mensaje("mensajeModal", "Guardando...");
     try {
       if (productoEnEdicion) {
-        const { error: errorEdicion } = await clienteSupabase.rpc("editar_producto_tienda", {
-          p_tienda_id: tiendaId,
-          p_clave: clave,
-          p_nombre: nombre,
-          p_categoria: categoria,
-          p_precio: precio,
-          p_descripcion: descripcion
-        });
-
-        if (errorEdicion) throw errorEdicion;
-
+        const { error } = await clienteSupabase.rpc("editar_producto_tienda", { p_tienda_id: tiendaId, p_clave: clave, p_nombre: nombre, p_categoria: categoria, p_precio: precio, p_descripcion: descripcion });
+        if (error) throw error;
         if (activo !== productoEnEdicion.activo) {
-          const { error: errorEstado } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", {
-            p_tienda_id: tiendaId,
-            p_clave: clave,
-            p_activo: activo
-          });
-
-          if (errorEstado) {
-            throw new Error("Los datos se editaron, pero no se pudo cambiar el estado: " + errorEstado.message);
-          }
+          const { error: e2 } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", { p_tienda_id: tiendaId, p_clave: clave, p_activo: activo });
+          if (e2) throw e2;
         }
-
-        if (archivoImagen) {
-          mensaje("mensajeModal", "Subiendo imagen y guardando URL...");
-          await subirYGuardarImagenProducto(tiendaId, clave, archivoImagen, validacionImagen.extension);
-        }
-
-        mensaje("mensajeModal", "Producto actualizado correctamente.", "ok");
+        if (archivoImagen) await subirYGuardarImagenProducto(tiendaId, clave, archivoImagen, validacionImagen.extension);
       } else {
-        const { error: errorCreacion } = await clienteSupabase.rpc("crear_producto_tienda", {
-          p_tienda_id: tiendaId,
-          p_clave: clave,
-          p_nombre: nombre,
-          p_categoria: categoria,
-          p_precio: precio,
-          p_descripcion: descripcion
-        });
-
-        if (errorCreacion) throw errorCreacion;
-
+        const { error } = await clienteSupabase.rpc("crear_producto_tienda", { p_tienda_id: tiendaId, p_clave: clave, p_nombre: nombre, p_categoria: categoria, p_precio: precio, p_descripcion: descripcion });
+        if (error) throw error;
         if (!activo) {
-          const { error: errorEstado } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", {
-            p_tienda_id: tiendaId,
-            p_clave: clave,
-            p_activo: false
-          });
-
-          if (errorEstado) {
-            throw new Error("El producto se creó, pero no se pudo desactivar: " + errorEstado.message);
-          }
+          const { error: e2 } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", { p_tienda_id: tiendaId, p_clave: clave, p_activo: false });
+          if (e2) throw e2;
         }
-
-        if (archivoImagen) {
-          mensaje("mensajeModal", "Subiendo imagen y guardando URL...");
-          await subirYGuardarImagenProducto(tiendaId, clave, archivoImagen, validacionImagen.extension);
-        }
-
-        mensaje("mensajeModal", "Producto creado correctamente.", "ok");
+        if (archivoImagen) await subirYGuardarImagenProducto(tiendaId, clave, archivoImagen, validacionImagen.extension);
       }
-
       await cargarProductos();
       limpiarVistaPreviaTemporal();
       ocultar("modalFondo");
     } catch (error) {
-      mensaje("mensajeModal", error.message || "No se pudo guardar el producto.", "error");
+      if (esErrorDePermiso(error?.message || "")) {
+        ocultar("modalFondo");
+        mostrarAlertaSinPermiso("guardar productos");
+      } else {
+        mensaje("mensajeModal", error.message || "No se pudo guardar.", "error");
+      }
     } finally {
       boton.disabled = false;
     }
@@ -638,68 +1067,32 @@
 
   async function cambiarEstadoProducto(producto) {
     const nuevoEstado = !producto.activo;
-    const accion = nuevoEstado ? "activar" : "desactivar";
-
-    if (!confirm(`¿Querés ${accion} el producto "${producto.nombre}"?`)) {
-      return;
-    }
-
-    mensaje("mensajeApp", `${nuevoEstado ? "Activando" : "Desactivando"} producto...`);
-
-    const { error } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", {
-      p_tienda_id: tiendaSeleccionada(),
-      p_clave: producto.clave,
-      p_activo: nuevoEstado
-    });
-
+    if (!confirm(`¿Querés ${nuevoEstado ? "activar" : "desactivar"} "${producto.nombre}"?`)) return;
+    const { error } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", { p_tienda_id: tiendaSeleccionada(), p_clave: producto.clave, p_activo: nuevoEstado });
     if (error) {
-      mensaje("mensajeApp", "No se pudo cambiar el estado: " + error.message, "error");
-      return;
+      if (esErrorDePermiso(error.message)) return mostrarAlertaSinPermiso("cambiar el estado de productos");
+      return mensaje("mensajeApp", error.message, "error");
     }
-
     await cargarProductos();
-    mensaje("mensajeApp", `Producto ${nuevoEstado ? "activado" : "desactivado"} correctamente.`, "ok");
   }
 
   async function eliminarProducto(producto) {
-    if (!confirm(`¿Querés eliminar definitivamente el producto "${producto.nombre}"? Esta acción no se puede deshacer.`)) {
-      return;
-    }
-
-    mensaje("mensajeApp", "Eliminando producto...");
-
-    const { error } = await clienteSupabase.rpc("eliminar_producto_tienda", {
-      p_tienda_id: tiendaSeleccionada(),
-      p_clave: producto.clave
-    });
-
+    if (!confirm(`¿Eliminar definitivamente "${producto.nombre}"?`)) return;
+    const { error } = await clienteSupabase.rpc("eliminar_producto_tienda", { p_tienda_id: tiendaSeleccionada(), p_clave: producto.clave });
     if (error) {
-      mensaje("mensajeApp", "No se pudo eliminar el producto: " + error.message, "error");
-      return;
+      if (esErrorDePermiso(error.message)) return mostrarAlertaSinPermiso("eliminar productos");
+      return mensaje("mensajeApp", error.message, "error");
     }
-
     await cargarProductos();
-    mensaje("mensajeApp", "Producto eliminado correctamente.", "ok");
   }
 
   $("modalFondo").addEventListener("click", (evento) => {
-    if (evento.target === $("modalFondo")) {
-      limpiarVistaPreviaTemporal();
-      ocultar("modalFondo");
-    }
+    if (evento.target === $("modalFondo")) { limpiarVistaPreviaTemporal(); ocultar("modalFondo"); }
   });
 
-  clienteSupabase.auth.getSession().then(({ data }) => {
-    if (data.session) iniciarPanel();
-  });
-
-  clienteSupabase.auth.onAuthStateChange((_evento, sesion) => {
-    if (!sesion) {
-      usuarioActual = null;
-      productos = [];
-      ocultar("aplicacion");
-      mostrar("pantallaLogin");
-    }
+  clienteSupabase.auth.getSession().then(({ data }) => { if (data.session) iniciarPanel(); });
+  clienteSupabase.auth.onAuthStateChange((_e, sesion) => {
+    if (!sesion) { usuarioActual = null; esPropietario = false; productos = []; pedidos = []; administradores = []; ocultar("navAdmins"); ocultar("aplicacion"); mostrar("pantallaLogin"); }
   });
 </script>
 </body>
