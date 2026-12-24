@@ -480,7 +480,7 @@
                     <div class="vaso">
                         <div id="vasoFoto"></div>
                         <div>
-                            <strong>Vaso descartable de 1 litro</strong>
+                            <strong id="nombreVaso">Vaso descartable de 1 litro</strong>
                             <span class="badge" id="precioVaso">$500</span>
                             <p>Uno por cada combo</p>
                         </div>
@@ -569,8 +569,8 @@
         ];
 
         const bases = [
-            { nombre: 'Skyy', clavePrecio: 'combo_skyy_base', emoji: '', sabores: ['Cosmic', 'Berry', 'Citrus'], vaso: true, precioBase: 0, acomp: extras },
-            { nombre: 'Federico de Alvear', clavePrecio: 'combo_federico_base', emoji: '', sabores: null, vaso: false, precioBase: 0, acomp: [
+            { nombre: 'Skyy', clavePrecio: 'combo_skyy_base', emoji: '', sabores: ['Cosmic', 'Berry'], vaso: true, precioBase: 0, acomp: extras },
+            { nombre: 'Federico de Alvear', clavePrecio: 'combo_federico_base', emoji: '', sabores: ['Federico rosé', 'Federico extra dulce'], vaso: false, precioBase: 0, acomp: [
                 { nombre: 'Speed XL 473 cc', precio: 8100, clavePrecio: 'federico_speed_xl', imagen: '' },
                 { nombre: 'Monster 473 cc', precio: 8700, clavePrecio: 'federico_monster', imagen: '' },
                 { nombre: 'Speed Energy 250 cc', precio: 7100, clavePrecio: 'federico_speed_energy', imagen: '' }
@@ -578,7 +578,7 @@
             { nombre: 'Fernet Branca', clavePrecio: 'combo_fernet_base', emoji: '', sabores: null, vaso: false, precioBase: 0, acomp: [
                 { nombre: 'Coca-Cola 2,25 L', precio: 22900, clavePrecio: 'fernet_coca_cola', imagen: 'Fernet Branca + Coca-Cola.png' }
             ]},
-            { nombre: 'Smirnoff', clavePrecio: 'combo_smirnoff_base', emoji: '', sabores: ['Raspberry', 'Watermelon', 'Spicy Tamarind'], vaso: false, precioBase: 0, acomp: extras }
+            { nombre: 'Smirnoff', clavePrecio: 'combo_smirnoff_base', emoji: '', sabores: ['Raspberry'], vaso: false, precioBase: 0, acomp: extras }
         ];
 
         const imagenVaso = 'vaso.png';
@@ -608,7 +608,6 @@
         const SUPABASE_URL = 'https://inopyaiisruyqdlhibkt.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z';
 
-        // Cliente público aislado para no heredar sesiones del panel admin
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
             auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
         });
@@ -694,7 +693,13 @@
         $('sliderNext').addEventListener('click', () => irA(actual + 1));
         irA(0);
 
-        const estado = { base: bases[0], sabor: bases[0].sabores[0], cantidadesAcomp: extras.map(() => 0), hielo: 'Con hielo', cant: 1 };
+        const estado = {
+            base: bases[0],
+            sabor: bases[0].sabores ? bases[0].sabores[0] : null,
+            cantidadesAcomp: extras.map(() => 0),
+            hielo: 'Con hielo',
+            cant: 1
+        };
 
         function opcion(name, texto, checked, onChange, derecha, clase) {
             const l = document.createElement('label');
@@ -730,7 +735,7 @@
             $('opBase').replaceChildren(...bases.map(b =>
                 opcion('base', b.nombre, b === estado.base, () => {
                     estado.base = b;
-                    estado.sabor = b.sabores ? b.sabores[0] : null;
+                    estado.sabor = Array.isArray(b.sabores) && b.sabores.length ? b.sabores[0] : null;
                     estado.cantidadesAcomp = b.acomp.map(() => 0);
                     renderSabor(); renderAcomp(); renderHielo(); actualizar();
                 }, null, 'op-card')
@@ -739,8 +744,16 @@
 
         function renderSabor() {
             const b = estado.base;
-            $('pasoSabor').hidden = !b.sabores;
-            if (!b.sabores) { $('opSabor').replaceChildren(); return; }
+            const tieneSabores = Array.isArray(b.sabores) && b.sabores.length > 0;
+            $('pasoSabor').hidden = !tieneSabores;
+            if (!tieneSabores) {
+                estado.sabor = null;
+                $('opSabor').replaceChildren();
+                return;
+            }
+            if (!b.sabores.includes(estado.sabor)) {
+                estado.sabor = b.sabores[0];
+            }
             $('marcaSabor').textContent = b.nombre;
             $('opSabor').replaceChildren(...b.sabores.map(s =>
                 opcion('sabor', s, s === estado.sabor, () => { estado.sabor = s; actualizar(); }, null, 'op-card')
@@ -990,26 +1003,69 @@
         $('btnVaciar').addEventListener('click', () => { carrito.length = 0; envioActual = null; codigoPromocionalAplicado = null; renderCarrito(); });
         renderCarrito();
 
+        function parsearSabores(desc) {
+            if (typeof desc !== 'string') return null;
+            const sabores = desc
+                .split(/[,;\n]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            return sabores.length ? sabores : null;
+        }
+
         async function iniciarCatalogo() {
             const activa = await verificarConfigTenant();
             if (!activa) return;
             try {
                 const { data, error } = await supabaseClient.rpc('obtener_catalogo', { p_tienda: TIENDA });
                 if (error || !Array.isArray(data)) throw error || new Error('Sin catálogo');
+
+                const catalogoMap = new Map(data.map(item => [item.clave, item]));
                 const precios = new Map(data.map(item => [item.clave, Number(item.precio)]));
                 const obtenerPrecio = clave => precios.has(clave) ? precios.get(clave) : 0;
 
                 extras.forEach(e => { e.precio = obtenerPrecio(e.clavePrecio); });
-                bases.forEach(b => { b.precioBase = obtenerPrecio(b.clavePrecio); b.acomp.forEach(a => { a.precio = obtenerPrecio(a.clavePrecio); }); });
+
+                bases.forEach(b => {
+                    b.precioBase = obtenerPrecio(b.clavePrecio);
+                    b.acomp.forEach(a => { a.precio = obtenerPrecio(a.clavePrecio); });
+
+                    const itemBase = catalogoMap.get(b.clavePrecio);
+                    if (itemBase && 'descripcion' in itemBase) {
+                        b.sabores = parsearSabores(itemBase.descripcion);
+                    }
+                });
+
+                const baseActual = bases.find(b => b.clavePrecio === estado.base.clavePrecio) || bases[0];
+                estado.base = baseActual;
+                estado.sabor = Array.isArray(baseActual.sabores) && baseActual.sabores.length
+                    ? (baseActual.sabores.includes(estado.sabor) ? estado.sabor : baseActual.sabores[0])
+                    : null;
+
+                const itemVaso = catalogoMap.get('vaso');
                 precioHielo = obtenerPrecio('hielo') || 500;
                 precioVaso = obtenerPrecio('vaso') || 500;
                 $('precioVaso').textContent = fmt(precioVaso);
+                if (itemVaso?.nombre) $('nombreVaso').textContent = itemVaso.nombre;
+                $('vasoFoto').replaceChildren(crearFoto({
+                    imagen: itemVaso?.imagen_url || imagenVaso,
+                    emoji: '🥤',
+                    nombre: itemVaso?.nombre || 'Vaso descartable de 1 litro'
+                }));
 
                 const cfgMap = new Map(configuracionProductos.map(p => [p.clavePrecio, p]));
-                productos = data.filter(i => String(i.categoria || '').toLowerCase() === 'producto').map(item => {
-                    const c = cfgMap.get(item.clave);
-                    return { emoji: c?.emoji || '🍹', nombre: c?.nombre || item.nombre, detalle: item.descripcion || c?.detalle || '', precio: Number(item.precio), clavePrecio: item.clave, imagen: item.imagen_url || c?.imagen || '' };
-                });
+                productos = data
+                    .filter(i => String(i.categoria || '').toLowerCase() === 'producto')
+                    .map(item => {
+                        const c = cfgMap.get(item.clave);
+                        return {
+                            emoji: c?.emoji || '🍹',
+                            nombre: c?.nombre || item.nombre,
+                            detalle: item.descripcion || c?.detalle || '',
+                            precio: Number(item.precio),
+                            clavePrecio: item.clave,
+                            imagen: item.imagen_url || c?.imagen || ''
+                        };
+                    });
 
                 estado.cantidadesAcomp = estado.base.acomp.map(() => 0);
                 renderBase(); renderSabor(); renderAcomp(); renderHielo(); actualizar();
