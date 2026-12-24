@@ -179,7 +179,7 @@
 
           <section class="panel">
             <div class="panel-cabecera">
-              <div><h3>Catálogo de MT Bebidas</h3><p>Precios, combos, sabores, acompañantes, stock y fotos sincronizados con la tienda.</p></div>
+              <div><h3>Catálogo de MT Bebidas</h3><p>Los ítems inactivos quedan guardados aquí y se ocultan en la tienda pública.</p></div>
               <button id="btnNuevo" class="btn btn-principal" type="button">＋ Nuevo ítem</button>
             </div>
             <div class="filtros">
@@ -197,7 +197,7 @@
                 <tbody id="tablaProductos"><tr><td colspan="6" class="vacio">Iniciá sesión para cargar el catálogo.</td></tr></tbody>
               </table>
             </div>
-            <div class="aviso">Los cambios de precios, sabores (en combos base) y stock se guardan en Supabase y se reflejan en MT Bebidas.</div>
+            <div class="aviso">Los cambios de precios, sabores (en combos base) y stock se guardan en Supabase. Al desactivar un ítem cambia su estado a <strong>Inactivo</strong> y desaparece de la tienda sin eliminarse del catálogo.</div>
           </section>
         </div>
 
@@ -338,6 +338,7 @@
   const ocultar = (id) => $(id).classList.add("oculto");
   const mensaje = (id, texto, tipo = "") => { $(id).textContent = texto; $(id).className = "mensaje " + tipo; };
   const formatoARS = (n) => Number(n || 0).toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 });
+  const esActivo = (p) => p?.activo === true || p?.activo === "true";
 
   function renderizarBadgeStock(stock) {
     if (stock === null || stock === undefined || stock === "") {
@@ -516,21 +517,17 @@
 
   async function cargarProductos() {
     $("tablaProductos").innerHTML = '<tr><td colspan="6" class="vacio">Cargando catálogo...</td></tr>';
-    const { data, error } = await clienteSupabase
-      .from("catalogo_precios")
-      .select("clave,nombre,categoria,precio,stock,descripcion,imagen_url,activo,actualizado_en,tienda_id")
-      .eq("tienda_id", TIENDA_ID)
-      .order("categoria", { ascending: true })
-      .order("nombre", { ascending: true });
+    const { data, error } = await clienteSupabase.rpc("listar_catalogo_admin", { p_tienda_id: TIENDA_ID });
     if (error) {
       mensaje("mensajeApp", "Error al cargar catálogo: " + error.message, "error");
       $("tablaProductos").innerHTML = '<tr><td colspan="6" class="vacio">No se pudo cargar el catálogo.</td></tr>';
       return;
     }
-    productos = data || [];
+    productos = (data || []).map(p => ({ ...p, activo: esActivo(p) }));
     actualizarFiltros();
     renderizarProductos();
-    mensaje("mensajeApp", "Catálogo actualizado.", "ok");
+    const inactivos = productos.filter(p => !p.activo).length;
+    mensaje("mensajeApp", `Catálogo actualizado (${inactivos} inactivos ocultos en la tienda).`, "ok");
   }
 
   function actualizarFiltros() {
@@ -718,7 +715,7 @@
     $("productoStock").value = (producto?.stock === null || producto?.stock === undefined) ? "" : producto.stock;
     $("productoImagen").value = "";
     establecerVistaPreviaImagen(producto?.imagen_url || "");
-    $("productoActivo").checked = producto?.activo ?? true;
+    $("productoActivo").checked = producto ? esActivo(producto) : true;
     mensaje("mensajeModal", "");
     mostrar("modalFondo");
   }
@@ -770,7 +767,7 @@
         const { error } = await clienteSupabase.rpc("editar_producto_tienda", { p_tienda_id: TIENDA_ID, p_clave: clave, p_nombre: nombre, p_categoria: categoria, p_precio: precio, p_descripcion: descripcion });
         if (error) throw error;
         await guardarStockProducto(clave, stock);
-        if (activo !== productoEnEdicion.activo) {
+        if (activo !== esActivo(productoEnEdicion)) {
           const { error: e2 } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", { p_tienda_id: TIENDA_ID, p_clave: clave, p_activo: activo });
           if (e2) throw e2;
         }
@@ -801,7 +798,7 @@
   });
 
   async function cambiarEstadoProducto(producto) {
-    const nuevoEstado = !producto.activo;
+    const nuevoEstado = !esActivo(producto);
     if (!confirm(`¿Querés ${nuevoEstado ? "activar" : "desactivar"} "${producto.nombre}"?`)) return;
     const { error } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", { p_tienda_id: TIENDA_ID, p_clave: producto.clave, p_activo: nuevoEstado });
     if (error) {
