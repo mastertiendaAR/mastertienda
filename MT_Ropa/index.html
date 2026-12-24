@@ -38,8 +38,6 @@
         button { font: inherit; color: inherit; cursor: pointer; }
         :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 2px; }
 
-        /* BARRA SUPERIOR */
-
         .barra {
             position: sticky;
             top: 0;
@@ -87,8 +85,6 @@
             text-align: center;
             font-size: .85rem;
         }
-
-        /* PORTADA */
 
         .portada {
             display: grid;
@@ -156,8 +152,6 @@
             font-stretch: 112%;
             transform: rotate(-3deg);
         }
-
-        /* CATÁLOGO */
 
         .catalogo { padding: clamp(2rem, 5vw, 4rem) 0 0; }
 
@@ -266,8 +260,6 @@
 
         .sin-resultados { padding: 3rem clamp(1rem, 4vw, 3rem); color: var(--gris-texto); }
 
-        /* DATOS DE COMPRA */
-
         .datos {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -288,8 +280,6 @@
             font-size: .9rem;
             color: var(--gris-texto);
         }
-
-        /* CARRITO */
 
         .velo {
             position: fixed;
@@ -398,7 +388,20 @@
 
         .nota { margin: .8rem 0 0; font-size: .85rem; color: var(--gris-texto); }
 
-        /* PANTALLAS CHICAS */
+        .bloqueo-tenant {
+            min-height: 70vh;
+            display: grid;
+            place-items: center;
+            padding: 3rem 1.5rem;
+            text-align: center;
+        }
+
+        .bloqueo-caja {
+            max-width: 440px;
+            padding: 2rem;
+            border: 2px solid var(--tinta);
+            background: var(--papel);
+        }
 
         @media (max-width: 820px) {
             .portada { grid-template-columns: 1fr; }
@@ -417,9 +420,9 @@
 <body>
 
     <header class="barra">
-        <a class="marca" href="#inicio">MT Ropa</a>
+        <a class="marca" href="#inicio" id="marcaRopa">MT Ropa</a>
         <nav aria-label="Principal">
-            <a class="volver" href="index.html">Volver a MT</a>
+            <a class="volver" href="/">Volver a MT</a>
             <a href="#catalogo">Prendas</a>
             <a href="#compra">Cómo comprar</a>
         </nav>
@@ -427,6 +430,13 @@
             Carrito <span id="cuenta">0</span>
         </button>
     </header>
+
+    <section class="bloqueo-tenant" id="bloqueoTenant" hidden>
+        <div class="bloqueo-caja">
+            <h1 id="tituloBloqueo">Tienda suspendida</h1>
+            <p id="textoBloqueo">Esta tienda no está disponible en este momento.</p>
+        </div>
+    </section>
 
     <main id="inicio">
 
@@ -473,11 +483,9 @@
     </main>
 
     <footer>
-        <span>© <span id="anio"></span> MT Ropa</span>
-        <a href="index.html">Volver a todos los locales de MT</a>
+        <span>© <span id="anio"></span> <span id="pieMarca">MT Ropa</span></span>
+        <a href="/">Volver a todos los locales de MT</a>
     </footer>
-
-    <!-- CARRITO -->
 
     <div class="velo" id="velo" hidden></div>
 
@@ -496,7 +504,8 @@
     </aside>
 
     <script>
-        const WHATSAPP = '5491127063086';
+        let WHATSAPP = '5491127063086';
+        let NOMBRE_TIENDA = 'MT Ropa';
         const SUPABASE_URL = 'https://inopyaiisruyqdlhibkt.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z';
         const TIENDA_IDENTIFICADOR = 'mtropa';
@@ -525,23 +534,11 @@
         };
 
         const CATEGORIAS_ETIQUETA = {
-            remera: 'Remeras',
-            remeras: 'Remeras',
-            buzo: 'Buzos',
-            buzos: 'Buzos',
-            pantalon: 'Pantalones',
-            pantalones: 'Pantalones',
-            campera: 'Camperas',
-            camperas: 'Camperas',
-            calzado: 'Calzado',
-            short: 'Shorts',
-            shorts: 'Shorts',
-            gorra: 'Gorras',
-            gorras: 'Gorras',
-            accesorio: 'Accesorios',
-            accesorios: 'Accesorios',
-            producto: 'Prendas',
-            combo: 'Combos'
+            remera: 'Remeras', remeras: 'Remeras', buzo: 'Buzos', buzos: 'Buzos',
+            pantalon: 'Pantalones', pantalones: 'Pantalones', campera: 'Camperas',
+            camperas: 'Camperas', calzado: 'Calzado', short: 'Shorts', shorts: 'Shorts',
+            gorra: 'Gorras', gorras: 'Gorras', accesorio: 'Accesorios', accesorios: 'Accesorios',
+            producto: 'Prendas', combo: 'Combos'
         };
 
         function dibujo(tipo, color) {
@@ -555,8 +552,11 @@
         const peso = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
         const fmt = n => peso.format(n);
 
+        // Cliente público aislado para no heredar sesiones del panel admin
         const clienteSupabase = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+            })
             : null;
 
         let prendas = [...PRENDAS_RESPALDO];
@@ -566,6 +566,48 @@
         let ultimoFoco = null;
 
         $('anio').textContent = new Date().getFullYear();
+
+        function bloquearTienda(titulo, mensaje) {
+            $('inicio').hidden = true;
+            $('abrirCarrito').hidden = true;
+            $('tituloBloqueo').textContent = titulo;
+            $('textoBloqueo').textContent = mensaje;
+            $('bloqueoTenant').hidden = false;
+        }
+
+        async function verificarConfigTenant() {
+            if (!clienteSupabase) return true;
+            try {
+                const { data, error } = await clienteSupabase.rpc('obtener_config_tienda', {
+                    p_identificador: TIENDA_IDENTIFICADOR
+                });
+                if (error || !Array.isArray(data) || !data[0]) return true;
+
+                const cfg = data[0];
+                if (cfg.nombre) {
+                    NOMBRE_TIENDA = cfg.nombre;
+                    $('marcaRopa').textContent = cfg.nombre;
+                    $('pieMarca').textContent = cfg.nombre;
+                    document.title = `${cfg.nombre} | Indumentaria`;
+                }
+                if (cfg.color_primario) {
+                    document.documentElement.style.setProperty('--cobalto', cfg.color_primario);
+                }
+                if (cfg.whatsapp_numero) {
+                    WHATSAPP = String(cfg.whatsapp_numero).replace(/\D/g, '') || WHATSAPP;
+                }
+                if (cfg.estado_suscripcion && !['prueba', 'activa'].includes(cfg.estado_suscripcion)) {
+                    bloquearTienda(
+                        NOMBRE_TIENDA,
+                        'Esta tienda se encuentra temporalmente suspendida. Si sos el titular, regularizá tu suscripción.'
+                    );
+                    return false;
+                }
+            } catch (_) {
+                // Si la RPC no está disponible, no bloquear el fallback local
+            }
+            return true;
+        }
 
         function normalizarTipo(catRaw) {
             const c = String(catRaw || '').toLowerCase();
@@ -621,7 +663,6 @@
                 const { data, error } = await clienteSupabase.rpc('obtener_catalogo', {
                     p_tienda: TIENDA_IDENTIFICADOR
                 });
-
                 if (error) throw error;
                 const filas = Array.isArray(data) ? data.filter(x => x.activo !== false) : [];
                 if (filas.length) {
@@ -634,8 +675,6 @@
                 $('estadoCatalogo').textContent = 'No se pudo consultar Supabase; mostrando catálogo local.';
             }
         }
-
-        // ---------- Catálogo ----------
 
         function armarFiltros() {
             const cats = ['Todas', ...new Set(prendas.map(p => p.cat))];
@@ -662,9 +701,7 @@
                 img.src = p.imagenUrl;
                 img.alt = p.nombre;
                 img.loading = 'lazy';
-                img.addEventListener('error', () => {
-                    arte.innerHTML = dibujo(p.tipo, p.color);
-                });
+                img.addEventListener('error', () => { arte.innerHTML = dibujo(p.tipo, p.color); });
                 arte.appendChild(img);
             } else {
                 arte.innerHTML = dibujo(p.tipo, p.color);
@@ -735,8 +772,6 @@
             $('sinResultados').hidden = lista.length > 0;
         }
 
-        // ---------- Carrito ----------
-
         function guardar() {
             try { localStorage.setItem('mtropa_carrito', JSON.stringify(carrito)); } catch (e) {}
         }
@@ -744,9 +779,7 @@
         function cargar() {
             try {
                 const datos = JSON.parse(localStorage.getItem('mtropa_carrito') || '[]');
-                if (Array.isArray(datos)) {
-                    carrito = datos.filter(i => i && i.id && i.cant > 0);
-                }
+                if (Array.isArray(datos)) carrito = datos.filter(i => i && i.id && i.cant > 0);
             } catch (e) { carrito = []; }
         }
 
@@ -779,7 +812,7 @@
 
             let total = 0;
             let unidades = 0;
-            let mensaje = 'Hola! Quiero hacer este pedido en MT Ropa:\n';
+            let mensaje = `Hola! Quiero hacer este pedido en ${NOMBRE_TIENDA}:\n`;
 
             carrito.forEach(item => {
                 const p = prendas.find(x => x.id === item.id);
@@ -866,11 +899,8 @@
             });
 
             const totalCalculado = detalleItems.reduce((acc, x) => acc + x.subtotal, 0);
-            const urlActual = $('pedir').href;
             let textoWa = '';
-            try {
-                textoWa = new URL(urlActual).searchParams.get('text') || '';
-            } catch (_) {}
+            try { textoWa = new URL($('pedir').href).searchParams.get('text') || ''; } catch (_) {}
 
             try {
                 await clienteSupabase.rpc('registrar_pedido_whatsapp', {
@@ -879,12 +909,8 @@
                     p_total: totalCalculado,
                     p_mensaje_whatsapp: textoWa
                 });
-            } catch (_) {
-                // No frenar la apertura de WhatsApp si falla el registro
-            }
+            } catch (_) {}
         });
-
-        // ---------- Abrir y cerrar el panel ----------
 
         function abrirPanel() {
             ultimoFoco = document.activeElement;
@@ -908,9 +934,9 @@
             if (e.key === 'Escape' && $('panel').classList.contains('abierto')) cerrarPanel();
         });
 
-        // ---------- Inicio ----------
-
         (async function iniciar() {
+            const activa = await verificarConfigTenant();
+            if (!activa) return;
             cargar();
             armarFiltros();
             mostrar();

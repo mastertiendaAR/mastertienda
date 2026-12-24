@@ -73,7 +73,7 @@
     .filtros input { max-width: 320px; }
     .filtros select { max-width: 210px; }
     .tabla-contenedor { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th, td { text-align: left; padding: 14px 20px; border-bottom: 1px solid #ececec; font-size: 13px; vertical-align: top; }
     th { color: var(--muted); font-weight: 700; background: #fafafa; }
     td strong { font-weight: 700; }
@@ -81,6 +81,11 @@
     .estado.activo, .estado.confirmado, .estado.enviado { color: var(--verde); background: #e9f7f0; }
     .estado.inactivo, .estado.cancelado { color: #666; background: #efefef; }
     .estado.pendiente { color: var(--ambar); background: #fff6e5; }
+    .stock-badge { display: inline-block; padding: 4px 9px; border-radius: 4px; font-size: 11px; font-weight: 800; }
+    .stock-ok { color: var(--verde); background: #e9f7f0; }
+    .stock-bajo { color: var(--ambar); background: #fff6e5; }
+    .stock-agotado { color: var(--rojo); background: #fff0f1; }
+    .stock-ilimitado { color: #666; background: #efefef; }
     .acciones { display: flex; flex-wrap: wrap; gap: 7px; }
     .acciones button { padding: 7px 9px; font-size: 11px; }
     .vacio { text-align: center; padding: 42px 20px; color: var(--muted); font-size: 13px; }
@@ -92,6 +97,7 @@
     .alerta-icono { width: 42px; height: 42px; border-radius: 6px; display: grid; place-items: center; background: #fff0f1; color: var(--rojo); font-weight: 900; font-size: 20px; margin-bottom: 14px; }
     .pre-mensaje { white-space: pre-wrap; background: var(--fondo); border: 1.5px solid var(--texto); border-radius: 6px; padding: 14px; font-size: 12px; line-height: 1.5; margin: 12px 0 0; }
     .vista-previa-imagen { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--texto); margin-top: 10px; background: var(--fondo); }
+    .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .modal-acciones { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
     .aviso { padding: 13px 15px; border-radius: 6px; background: #e8ecff; color: var(--primario); font-size: 12px; font-weight: 600; line-height: 1.5; margin: 18px 20px; }
     @media (max-width: 850px) {
@@ -110,6 +116,7 @@
       .filtros input, .filtros select { max-width: none; }
       .panel-cabecera { align-items: flex-start; flex-direction: column; }
       .login-card { padding: 25px; }
+      .fila-doble { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -121,7 +128,7 @@
         <div><h1>MT Ropa</h1><p>Panel del comercio</p></div>
       </div>
       <h2>Iniciar sesión</h2>
-      <p class="subtitulo">Ingresá con la cuenta asignada a MT Ropa para gestionar prendas y pedidos.</p>
+      <p class="subtitulo">Ingresá con la cuenta asignada a MT Ropa para gestionar prendas, stock y pedidos.</p>
       <form id="formLogin">
         <label for="email">Correo electrónico</label>
         <input id="email" type="email" autocomplete="username" required placeholder="dueno@mtropa.com">
@@ -154,7 +161,7 @@
         <div class="barra-superior">
           <div>
             <h2 id="tituloSeccion">Prendas</h2>
-            <p id="subtituloSeccion" class="subtitulo" style="margin:6px 0 0">Administrá prendas, talles y precios de MT Ropa.</p>
+            <p id="subtituloSeccion" class="subtitulo" style="margin:6px 0 0">Administrá prendas, talles, stock y precios de MT Ropa.</p>
           </div>
           <div class="usuario"><span id="correoUsuario"></span><button id="btnSalir" class="btn btn-secundario" type="button">Cerrar sesión</button></div>
         </div>
@@ -171,7 +178,7 @@
 
           <section class="panel">
             <div class="panel-cabecera">
-              <div><h3>Catálogo de MT Ropa</h3><p>Precios, talles (en descripción), fotos y estados sincronizados con la tienda.</p></div>
+              <div><h3>Catálogo de MT Ropa</h3><p>Precios, talles (en descripción), stock, fotos y estados sincronizados con la tienda.</p></div>
               <button id="btnNuevo" class="btn btn-principal" type="button">＋ Nueva prenda</button>
             </div>
             <div class="filtros">
@@ -185,11 +192,11 @@
             </div>
             <div class="tabla-contenedor">
               <table>
-                <thead><tr><th>Prenda</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
-                <tbody id="tablaProductos"><tr><td colspan="5" class="vacio">Iniciá sesión para cargar el catálogo.</td></tr></tbody>
+                <thead><tr><th>Prenda</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaProductos"><tr><td colspan="6" class="vacio">Iniciá sesión para cargar el catálogo.</td></tr></tbody>
               </table>
             </div>
-            <div class="aviso">Tip: en "Descripción" podés indicar talles (ej.: S, M, L, XL o 38, 40, 42, 44) para que MT Ropa los detecte automáticamente.</div>
+            <div class="aviso">Tip: en "Descripción" podés indicar talles (ej.: S, M, L, XL o 38, 40, 42, 44) y en "Stock" la cantidad disponible (vacío = sin límite).</div>
           </section>
         </div>
 
@@ -267,8 +274,16 @@
         </select>
         <label for="productoDescripcion">Descripción / Talles (opcional)</label>
         <input id="productoDescripcion" maxlength="200" placeholder="Ej.: Algodón · S, M, L, XL">
-        <label for="productoPrecio">Precio</label>
-        <input id="productoPrecio" type="number" min="0" step="0.01" required>
+        <div class="fila-doble">
+          <div>
+            <label for="productoPrecio">Precio</label>
+            <input id="productoPrecio" type="number" min="0" step="0.01" required>
+          </div>
+          <div>
+            <label for="productoStock">Stock (vacío = sin límite)</label>
+            <input id="productoStock" type="number" min="0" step="1" placeholder="Ej.: 15">
+          </div>
+        </div>
         <label for="productoImagen">Foto</label>
         <input id="productoImagen" type="file" accept="image/png,image/jpeg,image/webp">
         <img id="vistaPreviaImagen" class="oculto vista-previa-imagen" alt="Vista previa de la foto">
@@ -324,6 +339,17 @@
   const ocultar = (id) => $(id).classList.add("oculto");
   const mensaje = (id, texto, tipo = "") => { $(id).textContent = texto; $(id).className = "mensaje " + tipo; };
   const formatoARS = (n) => Number(n || 0).toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 });
+
+  function renderizarBadgeStock(stock) {
+    if (stock === null || stock === undefined || stock === "") {
+      return '<span class="stock-badge stock-ilimitado">Sin límite</span>';
+    }
+    const n = Number(stock);
+    if (!Number.isFinite(n)) return '<span class="stock-badge stock-ilimitado">Sin límite</span>';
+    if (n <= 0) return '<span class="stock-badge stock-agotado">Agotado (0)</span>';
+    if (n <= 5) return `<span class="stock-badge stock-bajo">Bajo (${n})</span>`;
+    return `<span class="stock-badge stock-ok">${n} u.</span>`;
+  }
 
   function mostrarAlertaSinPermiso(accion = "completar esta acción") {
     const texto = `No podés ${accion} porque no tenés los permisos necesarios.`;
@@ -393,7 +419,7 @@
     $("navPedidos").classList.toggle("activo", pestana === "pedidos");
     if (pestana === "productos") {
       $("tituloSeccion").textContent = "Prendas";
-      $("subtituloSeccion").textContent = "Administrá prendas, talles y precios de MT Ropa.";
+      $("subtituloSeccion").textContent = "Administrá prendas, talles, stock y precios de MT Ropa.";
       mostrar("vistaProductos"); ocultar("vistaPedidos");
       cargarProductos();
     } else {
@@ -490,16 +516,16 @@
   $("filtroEstado").addEventListener("change", renderizarProductos);
 
   async function cargarProductos() {
-    $("tablaProductos").innerHTML = '<tr><td colspan="5" class="vacio">Cargando catálogo...</td></tr>';
+    $("tablaProductos").innerHTML = '<tr><td colspan="6" class="vacio">Cargando catálogo...</td></tr>';
     const { data, error } = await clienteSupabase
       .from("catalogo_precios")
-      .select("clave,nombre,categoria,precio,descripcion,imagen_url,activo,actualizado_en,tienda_id")
+      .select("clave,nombre,categoria,precio,stock,descripcion,imagen_url,activo,actualizado_en,tienda_id")
       .eq("tienda_id", TIENDA_ID)
       .order("categoria", { ascending: true })
       .order("nombre", { ascending: true });
     if (error) {
       mensaje("mensajeApp", "Error al cargar catálogo: " + error.message, "error");
-      $("tablaProductos").innerHTML = '<tr><td colspan="5" class="vacio">No se pudo cargar el catálogo.</td></tr>';
+      $("tablaProductos").innerHTML = '<tr><td colspan="6" class="vacio">No se pudo cargar el catálogo.</td></tr>';
       return;
     }
     productos = data || [];
@@ -537,14 +563,14 @@
     const tbody = $("tablaProductos");
     tbody.innerHTML = "";
     if (!filtrados.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="vacio">No hay prendas para mostrar.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="vacio">No hay prendas para mostrar.</td></tr>';
       return;
     }
     filtrados.forEach(p => {
       const fila = document.createElement("tr");
       fila.innerHTML = `
         <td><strong></strong><div style="color:#777;font-size:11px;margin-top:4px"></div></td>
-        <td></td><td></td><td><span class="estado ${p.activo ? "activo" : "inactivo"}">${p.activo ? "Activa" : "Inactiva"}</span></td>
+        <td></td><td></td><td>${renderizarBadgeStock(p.stock)}</td><td><span class="estado ${p.activo ? "activo" : "inactivo"}">${p.activo ? "Activa" : "Inactiva"}</span></td>
         <td><div class="acciones"><button class="btn btn-secundario editar" type="button">Editar</button><button class="btn ${p.activo ? "btn-peligro" : "btn-secundario"} estado-btn" type="button">${p.activo ? "Desactivar" : "Activar"}</button><button class="btn btn-peligro eliminar-btn" type="button">Eliminar</button></div></td>`;
       fila.children[0].children[0].textContent = p.nombre;
       fila.children[0].children[1].textContent = p.clave;
@@ -689,6 +715,7 @@
     $("productoCategoria").value = producto?.categoria || "remera";
     $("productoDescripcion").value = producto?.descripcion || "";
     $("productoPrecio").value = producto?.precio ?? "";
+    $("productoStock").value = (producto?.stock === null || producto?.stock === undefined) ? "" : producto.stock;
     $("productoImagen").value = "";
     establecerVistaPreviaImagen(producto?.imagen_url || "");
     $("productoActivo").checked = producto?.activo ?? true;
@@ -706,6 +733,15 @@
     if (errorRpc) throw new Error("No se pudo guardar la URL en el catálogo: " + errorRpc.message);
   }
 
+  async function guardarStockProducto(clave, stockValor) {
+    const { error } = await clienteSupabase.rpc("guardar_stock_producto_tienda", {
+      p_tienda_id: TIENDA_ID,
+      p_clave: clave,
+      p_stock: stockValor
+    });
+    if (error) throw new Error("No se pudo actualizar el stock: " + error.message);
+  }
+
   $("formProducto").addEventListener("submit", async (evento) => {
     evento.preventDefault();
     if (!exigirPermiso("puede_gestionar_productos", "guardar cambios en prendas")) return;
@@ -715,10 +751,13 @@
     const categoria = $("productoCategoria").value.trim();
     const descripcion = $("productoDescripcion").value.trim() || null;
     const precio = Number($("productoPrecio").value);
+    const stockRaw = $("productoStock").value.trim();
+    const stock = stockRaw === "" ? null : Number(stockRaw);
     const activo = $("productoActivo").checked;
     const archivoImagen = $("productoImagen").files?.[0] || null;
     if (!nombre || !clave || !categoria) return mensaje("mensajeModal", "Completá todos los campos.", "error");
     if (!Number.isFinite(precio) || precio < 0) return mensaje("mensajeModal", "Ingresá un precio válido.", "error");
+    if (stock !== null && (!Number.isInteger(stock) || stock < 0)) return mensaje("mensajeModal", "El stock debe ser un número entero mayor o igual a 0.", "error");
     let validacionImagen = null;
     if (archivoImagen) {
       validacionImagen = validarArchivoImagen(archivoImagen);
@@ -730,6 +769,7 @@
       if (productoEnEdicion) {
         const { error } = await clienteSupabase.rpc("editar_producto_tienda", { p_tienda_id: TIENDA_ID, p_clave: clave, p_nombre: nombre, p_categoria: categoria, p_precio: precio, p_descripcion: descripcion });
         if (error) throw error;
+        await guardarStockProducto(clave, stock);
         if (activo !== productoEnEdicion.activo) {
           const { error: e2 } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", { p_tienda_id: TIENDA_ID, p_clave: clave, p_activo: activo });
           if (e2) throw e2;
@@ -738,6 +778,7 @@
       } else {
         const { error } = await clienteSupabase.rpc("crear_producto_tienda", { p_tienda_id: TIENDA_ID, p_clave: clave, p_nombre: nombre, p_categoria: categoria, p_precio: precio, p_descripcion: descripcion });
         if (error) throw error;
+        await guardarStockProducto(clave, stock);
         if (!activo) {
           const { error: e2 } = await clienteSupabase.rpc("cambiar_estado_producto_tienda", { p_tienda_id: TIENDA_ID, p_clave: clave, p_activo: false });
           if (e2) throw e2;
