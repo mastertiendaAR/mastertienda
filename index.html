@@ -8,22 +8,28 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         :root {
-            --fondo: #eef0ec;
-            --tinta: #1e2623;
-            --suave: #6b7570;
-            --linea: #d3d8d1;
-            --hover: #e4e8e2;
-            --pino: #2f4a3f;
+            --fondo: #f3f4ef;
+            --tinta: #202923;
+            --suave: #778078;
+            --linea: #dfe3da;
+            --hover: #edf0e9;
+            --pino: #315443;
+            --pino-oscuro: #203d30;
             --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
             --sans: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
         }
 
         * { box-sizing: border-box; }
+
         [hidden] { display: none !important; }
+
+        html { scroll-behavior: smooth; }
 
         body {
             margin: 0;
@@ -34,53 +40,229 @@
             color: var(--tinta);
             font-family: var(--sans);
             line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
         }
 
-        a { color: inherit; text-decoration: none; }
-        :focus-visible { outline: 2px solid var(--pino); outline-offset: 4px; }
+        body::before {
+            content: "";
+            position: absolute;
+            top: -250px;
+            right: -180px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(49,84,67,.09), transparent 68%);
+            pointer-events: none;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--pino);
+            outline-offset: 4px;
+        }
 
         .envoltorio {
-            width: min(860px, 100%);
+            width: min(920px, 100%);
             margin: 0 auto;
             padding-left: clamp(1.25rem, 5vw, 2rem);
             padding-right: clamp(1.25rem, 5vw, 2rem);
+            position: relative;
         }
 
         /* ENCABEZADO */
 
-        .marca {
+        .barra-superior {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
             padding-top: 2rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
             font-family: var(--serif);
-            font-size: 1.6rem;
+            font-size: 1.8rem;
             letter-spacing: .02em;
         }
 
+        .marca-icono {
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            background: var(--pino);
+            color: #fff;
+            border-radius: 12px;
+            font-family: var(--serif);
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        .marca-texto {
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+
+        .marca-texto small {
+            margin-top: 5px;
+            font-family: var(--sans);
+            font-size: .57rem;
+            font-weight: 700;
+            letter-spacing: .2em;
+            color: var(--suave);
+        }
+
+        .estado-sitio {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            color: var(--suave);
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+        }
+
+        .estado-punto {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #6b9a70;
+            box-shadow: 0 0 0 4px rgba(107,154,112,.12);
+        }
+
+        /* PORTADA */
+
         .portada {
-            padding-top: clamp(4rem, 14vh, 8rem);
-            padding-bottom: clamp(2.5rem, 7vh, 4rem);
+            padding-top: clamp(4.2rem, 11vh, 7.2rem);
+            padding-bottom: clamp(2.8rem, 7vh, 4.5rem);
+            max-width: 720px;
+        }
+
+        .etiqueta {
+            display: inline-flex;
+            align-items: center;
+            gap: .65rem;
+            margin-bottom: 1.5rem;
+            color: var(--pino);
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .17em;
+            text-transform: uppercase;
+        }
+
+        .etiqueta::before {
+            content: "";
+            width: 25px;
+            height: 1px;
+            background: var(--pino);
         }
 
         .portada h1 {
             margin: 0;
             font-family: var(--serif);
             font-weight: 400;
-            font-size: clamp(3rem, 9vw, 5.6rem);
-            line-height: 1;
-            letter-spacing: -.02em;
+            font-size: clamp(3.7rem, 9vw, 6.5rem);
+            line-height: .98;
+            letter-spacing: -.035em;
         }
 
-        .portada h1 em { font-style: italic; color: var(--pino); }
+        .portada h1 em {
+            font-style: italic;
+            color: var(--pino);
+        }
 
         .portada p {
-            margin: 1.4rem 0 0;
-            max-width: 34ch;
-            font-size: 1.1rem;
+            margin: 1.7rem 0 0;
+            max-width: 430px;
+            font-size: 1.05rem;
+            line-height: 1.8;
             color: var(--suave);
         }
 
-        /* LISTA DE LOCALES */
+        /* CONTROLES */
 
         main { flex: 1; }
+
+        .encabezado-lista {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem 1.25rem;
+            margin-bottom: 1rem;
+            padding: 0 .3rem;
+        }
+
+        .encabezado-lista h2 {
+            margin: 0;
+            font-size: .76rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--suave);
+        }
+
+        .encabezado-lista span {
+            font-size: .75rem;
+            color: #929a91;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .6rem;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .buscador {
+            flex: 1 1 220px;
+            padding: .65rem .9rem;
+            border: 1px solid var(--linea);
+            border-radius: 999px;
+            background: rgba(255,255,255,.72);
+            color: var(--tinta);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .45rem;
+        }
+
+        .chip {
+            border: 1px solid var(--linea);
+            background: rgba(255,255,255,.55);
+            color: var(--suave);
+            padding: .45rem .85rem;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease, border-color .2s ease;
+        }
+
+        .chip.activa {
+            background: var(--pino);
+            color: #fff;
+            border-color: var(--pino);
+        }
+
+        /* LISTA DE LOCALES */
 
         .lista {
             margin: 0;
@@ -89,152 +271,394 @@
             border-top: 1px solid var(--linea);
         }
 
-        .lista li { border-bottom: 1px solid var(--linea); }
+        .lista li {
+            border-bottom: 1px solid var(--linea);
+        }
 
         .local {
             display: grid;
             grid-template-columns: 8rem 1fr auto;
-            align-items: baseline;
+            align-items: center;
             gap: 1.5rem;
-            padding: 2rem .5rem;
-            transition: background .2s, padding .2s;
+            padding: 2.1rem 1rem;
+            min-height: 145px;
+            border-radius: 3px;
+            transition:
+                background .25s ease,
+                padding .25s ease,
+                transform .25s ease;
         }
 
-        a.local:hover { background: var(--hover); padding-left: 1.2rem; }
+        a.local:hover {
+            background: rgba(255,255,255,.66);
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
 
-        .local .categoria { color: var(--suave); font-size: .95rem; }
+        .local .categoria {
+            color: var(--pino);
+            font-size: .77rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
 
-        .local h2 {
+        .local h3 {
             margin: 0;
             font-family: var(--serif);
             font-weight: 400;
-            font-size: clamp(1.9rem, 5vw, 2.7rem);
-            line-height: 1.1;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            line-height: 1.05;
+            letter-spacing: -.015em;
+            transition: color .2s ease;
         }
 
-        .local p { margin: .4rem 0 0; color: var(--suave); max-width: 46ch; }
+        a.local:hover h3 {
+            color: var(--pino);
+        }
+
+        .local p {
+            margin: .65rem 0 0;
+            color: var(--suave);
+            max-width: 440px;
+            font-size: .91rem;
+            line-height: 1.65;
+        }
 
         .local .entrar {
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: .8rem;
             color: var(--pino);
-            border-bottom: 1px solid currentColor;
-            padding-bottom: 1px;
+            font-size: .83rem;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
-        .local.proximamente { cursor: default; }
-        .local.proximamente h2 { color: var(--suave); }
-        .local.proximamente .entrar { color: var(--suave); border-bottom: 0; font-weight: 400; }
+        .local .entrar::after {
+            content: "↗";
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border: 1px solid #cbd5ca;
+            border-radius: 50%;
+            font-size: 1rem;
+            transition: all .25s ease;
+        }
+
+        a.local:hover .entrar::after {
+            color: #fff;
+            background: var(--pino);
+            border-color: var(--pino);
+            transform: translate(2px, -2px);
+        }
+
+        .local.proximamente {
+            cursor: default;
+            opacity: .65;
+        }
+
+        .local.proximamente h3,
+        .local.proximamente .categoria,
+        .local.proximamente .entrar {
+            color: #788078;
+            font-weight: 500;
+        }
+
+        .local.proximamente .entrar::after {
+            content: "···";
+            border-style: dashed;
+            font-size: 1.2rem;
+        }
+
+        .vacio {
+            padding: 3rem 1rem;
+            text-align: center;
+            color: var(--suave);
+            font-size: .95rem;
+        }
 
         /* PIE */
 
         footer {
-            padding-top: 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 4rem;
+            padding-top: 1.5rem;
             padding-bottom: 2rem;
+            border-top: 1px solid var(--linea);
             color: var(--suave);
-            font-size: .9rem;
+            font-size: .8rem;
         }
 
+        footer .pie-marca {
+            font-family: var(--serif);
+            font-size: 1.25rem;
+            color: var(--pino);
+        }
+
+        /* ANIMACIONES */
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .portada { animation: aparecer .7s ease both; }
+        .lista li { animation: aparecer .55s ease both; }
+        .lista li:nth-child(2) { animation-delay: .08s; }
+        .lista li:nth-child(3) { animation-delay: .16s; }
+        .lista li:nth-child(4) { animation-delay: .24s; }
+
+        /* RESPONSIVE */
+
         @media (max-width: 640px) {
+            .barra-superior { padding-top: 1.4rem; }
+            .estado-sitio { font-size: .68rem; }
+            .portada { padding-top: 4.5rem; padding-bottom: 3rem; }
+            .portada h1 { font-size: clamp(3.6rem, 14vw, 5rem); }
+            .portada p { font-size: .97rem; }
+
             .local {
                 grid-template-columns: 1fr auto;
-                gap: .3rem 1rem;
-                padding: 1.6rem 0;
+                gap: .65rem .7rem;
+                padding: 1.7rem .3rem;
+                min-height: 0;
             }
-            .local .categoria { grid-column: 1 / -1; }
-            a.local:hover { padding-left: .6rem; }
+
+            .local .categoria { grid-column: 1 / -1; font-size: .7rem; }
+            .local h3 { font-size: 2.15rem; }
+            .local p { font-size: .83rem; max-width: 100%; }
+            .local .entrar { align-self: center; font-size: .75rem; gap: .4rem; }
+            .local .entrar::after { width: 29px; height: 29px; }
+
+            a.local:hover { padding-left: .65rem; padding-right: .65rem; }
+            footer { margin-top: 3rem; }
+        }
+
+        @media (max-width: 380px) {
+            .local { grid-template-columns: 1fr; }
+            .local .entrar { margin-top: .5rem; }
+            .estado-sitio { font-size: .62rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            * { transition: none !important; }
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
-<body>
 
+<body>
     <div class="envoltorio">
-        <div class="marca">MT</div>
+        <div class="barra-superior">
+            <div class="marca">
+                <span class="marca-icono" aria-hidden="true">M</span>
+                <span class="marca-texto">
+                    MT
+                    <small>MASTER TIENDA</small>
+                </span>
+            </div>
+
+            <div class="estado-sitio">
+                <span class="estado-punto" aria-hidden="true"></span>
+                NUESTROS LOCALES
+            </div>
+        </div>
     </div>
 
     <div class="envoltorio">
         <header class="portada">
+            <div class="etiqueta">Un mundo de opciones</div>
             <h1>Elegí tu <em>local</em>.</h1>
-            <p>Cada uno tiene su propia tienda online. Entrá al que quieras y hacé tu pedido.</p>
+            <p>Cada local tiene su propio espacio. Explorá nuestras propuestas, encontrá lo que buscás y hacé tu pedido.</p>
         </header>
     </div>
 
     <main class="envoltorio">
+        <div class="encabezado-lista">
+            <h2>Explorá nuestros locales</h2>
+            <span id="contadorLocales" aria-live="polite">Cargando...</span>
+        </div>
+
+        <div class="filtros" aria-label="Filtrar locales">
+            <input id="buscadorLocales" class="buscador" type="search" placeholder="Buscar por nombre o rubro...">
+            <div id="chipsRubro" class="chips"></div>
+        </div>
+
         <ul class="lista" id="lista"></ul>
     </main>
 
     <div class="envoltorio">
-        <footer>© <span id="anio"></span> MT</footer>
+        <footer>
+            <span>© <span id="anio"></span> MT. Todos los derechos reservados.</span>
+            <span class="pie-marca">MT.</span>
+        </footer>
     </div>
 
     <script>
-        // ====================================================
-        // CONFIGURACIÓN: acá agregás, quitás o editás tus locales.
-        //
-        // nombre      → título del local
-        // categoria   → rubro, se muestra a la izquierda
-        // descripcion → texto corto debajo del título
-        // url         → ruta de la página del local.
-        //               Dejala vacía ("") para mostrar "Próximamente".
-        // ====================================================
+        const SUPABASE_URL = "https://inopyaiisruyqdlhibkt.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z";
+        const USAR_SUPABASE_DIRECTORIO = false; // Cambiá a true si querés leer locales activos desde RPC/vista
 
-        const locales = [
+        const localesFallback = [
             {
-                nombre: 'MT Bebidas',
-                categoria: 'Bebidas',
-                descripcion: 'Combos, tragos y bebidas individuales. Armá tu pedido online.',
-                url: 'MT_Bebidas/index.html'
+                slug: "mtbebidas",
+                nombre: "MT Bebidas",
+                categoria: "Bebidas",
+                descripcion: "Combos, tragos y bebidas individuales. Armá tu pedido online.",
+                url: "tienda.html?tienda=mtbebidas",
+                activo: true
             },
             {
-                nombre: 'MT Ropa',
-                categoria: 'Indumentaria',
-                descripcion: 'Remeras, buzos, pantalones, shorts y gorras. Elegí tu talle y pedí por WhatsApp.',
-                url: 'ropa.html'
+                slug: "mtropa",
+                nombre: "MT Ropa",
+                categoria: "Indumentaria",
+                descripcion: "Remeras, buzos, pantalones, shorts y gorras. Elegí tu talle y pedí por WhatsApp.",
+                url: "tienda.html?tienda=mtropa",
+                activo: true
             },
             {
-                nombre: 'Local 3',
-                categoria: 'Postres',
-                descripcion: 'Estamos preparando este local.',
-                url: ''
+                slug: "local3",
+                nombre: "Local 3",
+                categoria: "Postres",
+                descripcion: "Estamos preparando este local.",
+                url: "",
+                activo: false
             }
         ];
 
-        // ====================================================
+        let localesActuales = [...localesFallback];
+        let rubroActivo = "";
 
-        document.getElementById('anio').textContent = new Date().getFullYear();
+        document.getElementById("anio").textContent = new Date().getFullYear();
+
+        async function obtenerLocales() {
+            if (!USAR_SUPABASE_DIRECTORIO || !window.supabase) return localesFallback;
+
+            try {
+                const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+                });
+                const slugs = localesFallback.map((l) => l.slug).filter(Boolean);
+                const resultados = await Promise.all(
+                    slugs.map(async (slug) => {
+                        const { data, error } = await sb.rpc("obtener_config_tienda", { p_identificador: slug });
+                        const base = localesFallback.find((x) => x.slug === slug) || {};
+                        if (error || !Array.isArray(data) || !data[0]) {
+                            return { ...base, slug, activo: false, estadoLabel: "Próximamente" };
+                        }
+                        const t = data[0];
+                        const activa = Boolean(t.activa ?? true) && ["prueba", "activa"].includes(t.estado_suscripcion);
+                        return {
+                            slug: t.slug || slug,
+                            nombre: t.nombre || base.nombre || slug,
+                            categoria: (t.rubro || base.categoria || "General").replace(/^./, (c) => c.toUpperCase()),
+                            descripcion: base.descripcion || t.horarios || "Catálogo disponible.",
+                            url: activa ? `tienda.html?tienda=${encodeURIComponent(t.slug || slug)}` : "",
+                            activo: activa,
+                            estadoLabel: activa ? "Entrar" : "Suspendida"
+                        };
+                    })
+                );
+                return resultados.length ? resultados : localesFallback;
+            } catch {
+                return localesFallback;
+            }
+        }
 
         function crearLocal(local) {
-            const disponible = Boolean(local.url);
-            const fila = document.createElement(disponible ? 'a' : 'div');
-            fila.className = 'local' + (disponible ? '' : ' proximamente');
-            if (disponible) fila.href = local.url;
+            const disponible = Boolean(local.activo && local.url);
+            const fila = document.createElement(disponible ? "a" : "div");
+            fila.className = "local" + (disponible ? "" : " proximamente");
+            if (disponible) {
+                fila.href = local.url;
+            } else {
+                fila.setAttribute("aria-disabled", "true");
+            }
 
-            const categoria = document.createElement('span');
-            categoria.className = 'categoria';
-            categoria.textContent = local.categoria;
+            const categoria = document.createElement("span");
+            categoria.className = "categoria";
+            categoria.textContent = local.categoria || "General";
 
-            const centro = document.createElement('div');
-            const titulo = document.createElement('h2');
+            const centro = document.createElement("div");
+            const titulo = document.createElement("h3");
             titulo.textContent = local.nombre;
-            const descripcion = document.createElement('p');
-            descripcion.textContent = local.descripcion;
+            const descripcion = document.createElement("p");
+            descripcion.textContent = local.descripcion || "";
             centro.append(titulo, descripcion);
 
-            const entrar = document.createElement('span');
-            entrar.className = 'entrar';
-            entrar.textContent = disponible ? 'Entrar' : 'Próximamente';
+            const entrar = document.createElement("span");
+            entrar.className = "entrar";
+            entrar.textContent = disponible ? "Entrar" : (local.estadoLabel || "Próximamente");
 
             fila.append(categoria, centro, entrar);
 
-            const item = document.createElement('li');
+            const item = document.createElement("li");
             item.appendChild(fila);
             return item;
         }
 
-        document.getElementById('lista').replaceChildren(...locales.map(crearLocal));
+        function renderizarChips() {
+            const cont = document.getElementById("chipsRubro");
+            const rubros = [...new Set(localesActuales.map((l) => l.categoria).filter(Boolean))];
+            cont.replaceChildren();
+
+            const crearChip = (label, valor) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (rubroActivo === valor ? " activa" : "");
+                btn.textContent = label;
+                btn.addEventListener("click", () => {
+                    rubroActivo = valor;
+                    renderizarChips();
+                    renderizarLista();
+                });
+                return btn;
+            };
+
+            cont.appendChild(crearChip("Todos", ""));
+            rubros.forEach((r) => cont.appendChild(crearChip(r, r)));
+        }
+
+        function renderizarLista() {
+            const q = document.getElementById("buscadorLocales").value.trim().toLowerCase();
+            const filtrados = localesActuales.filter((l) => {
+                const okRubro = !rubroActivo || l.categoria === rubroActivo;
+                const okTexto = !q ||
+                    (l.nombre || "").toLowerCase().includes(q) ||
+                    (l.categoria || "").toLowerCase().includes(q) ||
+                    (l.descripcion || "").toLowerCase().includes(q);
+                return okRubro && okTexto;
+            });
+
+            const lista = document.getElementById("lista");
+            const contador = document.getElementById("contadorLocales");
+            contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? "local" : "locales"}`;
+
+            if (!filtrados.length) {
+                const li = document.createElement("li");
+                li.className = "vacio";
+                li.textContent = "No hay locales que coincidan con la búsqueda.";
+                lista.replaceChildren(li);
+                return;
+            }
+            lista.replaceChildren(...filtrados.map(crearLocal));
+        }
+
+        document.getElementById("buscadorLocales").addEventListener("input", renderizarLista);
+
+        (async () => {
+            localesActuales = await obtenerLocales();
+            renderizarChips();
+            renderizarLista();
+        })();
     </script>
 </body>
 </html>
