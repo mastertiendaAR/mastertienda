@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cargando tienda...</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --fondo: #f5f6fa;
+      --panel: #ffffff;
+      --texto: #181a24;
+      --muted: #687084;
+      --borde: #e5e8f0;
+      --primario: #5b5ce2;
+      --secundario: #202338;
+      --verde: #16865b;
+      --sombra: 0 8px 28px rgba(24, 26, 36, .06);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fondo); color: var(--texto); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .oculto { display: none !important; }
+
+    header {
+      background: var(--secundario);
+      color: #fff;
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .marca { display: flex; align-items: center; gap: 12px; }
+    .marca img {
+      width: 44px; height: 44px; border-radius: 10px;
+      object-fit: cover; background: rgba(255,255,255,.12);
+    }
+    .marca-badge {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--primario); color: #fff; font-weight: 800; font-size: 18px;
+    }
+    .marca h1 { margin: 0; font-size: 20px; }
+    .marca p { margin: 2px 0 0; font-size: 12px; color: #c8cde0; }
+
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 16px;
+      font-weight: 700; transition: .15s;
+    }
+    .btn-primario { background: var(--primario); color: #fff; }
+    .btn-primario:hover { filter: brightness(.93); }
+    .btn-secundario { background: #fff; color: var(--texto); border: 1px solid var(--borde); }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+    .controles {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 22px; align-items: center;
+    }
+    .controles input {
+      flex: 1 1 260px; padding: 11px 14px;
+      border: 1px solid var(--borde); border-radius: 10px; background: #fff;
+    }
+    .categorias { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-btn {
+      border: 1px solid var(--borde); background: #fff; color: var(--texto);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 650;
+    }
+    .cat-btn.activa { background: var(--primario); color: #fff; border-color: var(--primario); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--borde);
+      border-radius: 14px; overflow: hidden; box-shadow: var(--sombra);
+      display: flex; flex-direction: column;
+    }
+    .card img {
+      width: 100%; height: 190px; object-fit: cover; background: #eef0f6;
+    }
+    .card-sin-foto {
+      width: 100%; height: 190px; display: grid; place-items: center;
+      background: #eef0f6; color: var(--muted); font-size: 13px;
+    }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-cat { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+    .card-titulo { margin: 0; font-size: 16px; }
+    .card-desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .card-pie {
+      margin-top: auto; padding-top: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .precio { font-size: 17px; font-weight: 800; }
+
+    .bloqueo {
+      min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; text-align: center;
+    }
+    .bloqueo-card {
+      max-width: 440px; width: 100%; background: #fff;
+      border: 1px solid var(--borde); border-radius: 16px;
+      padding: 32px; box-shadow: var(--sombra);
+    }
+    .bloqueo-card h2 { margin: 0 0 10px; }
+    .bloqueo-card p { margin: 0; color: var(--muted); line-height: 1.55; }
+
+    /* Modal carrito */
+    .modal-fondo {
+      position: fixed; inset: 0; background: rgba(18, 20, 30, .52);
+      display: grid; place-items: center; padding: 20px; z-index: 30;
+    }
+    .modal {
+      background: #fff; width: min(520px, 100%); max-height: 88vh;
+      overflow-y: auto; border-radius: 16px; padding: 24px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.25);
+    }
+    .item-carrito {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borde);
+    }
+    .cant-ctrl { display: flex; align-items: center; gap: 8px; }
+    .cant-ctrl button {
+      width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid var(--borde); background: #fff; font-weight: 700;
+    }
+    .modal-acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .vacio { text-align: center; color: var(--muted); padding: 48px 16px; grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA DE BLOQUEO / NO ENCONTRADA / SUSPENDIDA -->
+  <section id="bloqueoTienda" class="bloqueo oculto">
+    <div class="bloqueo-card">
+      <h2 id="tituloBloqueo">Tienda no disponible</h2>
+      <p id="textoBloqueo">Verificá el enlace o contactá al soporte.</p>
+    </div>
+  </section>
+
+  <!-- TIENDA ACTIVA -->
+  <div id="appTienda" class="oculto">
+    <header>
+      <div class="header-inner">
+        <div class="marca">
+          <img id="logoTienda" class="oculto" alt="Logo de la tienda">
+          <div id="badgeTienda" class="marca-badge">MT</div>
+          <div>
+            <h1 id="nombreTienda">Tienda</h1>
+            <p id="subtituloTienda"></p>
+          </div>
+        </div>
+        <button id="btnAbrirCarrito" class="btn btn-primario" type="button">
+          Carrito (<span id="contadorCarrito">0</span>)
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="controles">
+        <input id="buscador" type="search" placeholder="Buscar productos...">
+        <div id="listaCategorias" class="categorias"></div>
+      </div>
+
+      <section id="gridProductos" class="grid">
+        <div class="vacio">Cargando catálogo...</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CARRITO -->
+  <div id="modalCarrito" class="modal-fondo oculto" role="dialog" aria-modal="true" aria-labelledby="tituloCarrito">
+    <div class="modal">
+      <h3 id="tituloCarrito" style="margin:0 0 12px">Tu pedido</h3>
+      <div id="itemsCarrito"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:17px;margin-top:16px">
+        <span>Total</span>
+        <span id="totalCarrito">$0</span>
+      </div>
+      <div class="modal-acciones">
+        <button id="btnCerrarCarrito" class="btn btn-secundario" type="button">Seguir mirando</button>
+        <button id="btnEnviarWhatsApp" class="btn btn-primario" type="button">Enviar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://inopyaiisruyqdlhibkt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z";
+
+    // Cliente público aislado: evita heredar la sesión del panel admin en localStorage
+    const clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+      }
+    });
+
+    let tiendaActual = null;
+    let productos = [];
+    let categoriaActiva = "";
+    let carrito = [];
+
+    const $ = (id) => document.getElementById(id);
+    const formatoMoneda = (n, moneda = "ARS") =>
+      Number(n || 0).toLocaleString("es-AR", { style: "currency", currency: moneda, maximumFractionDigits: 2 });
+
+    function detectarIdentificadorTienda(fallbackSlug = "mtropa") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tienda")) return params.get("tienda").trim().toLowerCase();
+
+      const host = window.location.hostname.toLowerCase();
+      if (!host || host === "localhost" || host === "127.0.0.1") return fallbackSlug;
+
+      const partes = host.split(".");
+      if (partes.length >= 3) return partes[0];
+      return host;
+    }
+
+    function mostrarBloqueo(titulo, texto) {
+      $("appTienda").classList.add("oculto");
+      $("tituloBloqueo").textContent = titulo;
+      $("textoBloqueo").textContent = texto;
+      $("bloqueoTienda").classList.remove("oculto");
+    }
+
+    async function cargarConfiguracionTenant(supabaseClient, fallbackSlug = "mtropa") {
+      const identificador = detectarIdentificadorTienda(fallbackSlug);
+      const { data, error } = await supabaseClient.rpc("obtener_config_tienda", {
+        p_identificador: identificador
+      });
+
+      if (error || !Array.isArray(data) || !data[0]) {
+        mostrarBloqueo(
+          "Tienda no encontrada",
+          error ? `Error: ${error.message}` : "Verificá el enlace o contactá al soporte."
+        );
+        return null;
+      }
+
+      const tienda = data[0];
+      document.documentElement.style.setProperty("--primario", tienda.color_primario || "#5b5ce2");
+      if (tienda.color_secundario) {
+        document.documentElement.style.setProperty("--secundario", tienda.color_secundario);
+      }
+      document.title = `${tienda.nombre} | Tienda`;
+
+      if (!["prueba", "activa"].includes(tienda.estado_suscripcion)) {
+        mostrarBloqueo(
+          tienda.nombre,
+          "Esta tienda se encuentra temporalmente suspendida. Si sos el titular, regularizá tu suscripción para reactivarla."
+        );
+        return null;
+      }
+
+      return tienda;
+    }
+
+    function renderizarCategorias() {
+      const cont = $("listaCategorias");
+      cont.innerHTML = "";
+      const cats = Array.isArray(tiendaActual.categorias) ? tiendaActual.categorias : [];
+
+      const todas = document.createElement("button");
+      todas.type = "button";
+      todas.className = "cat-btn" + (categoriaActiva === "" ? " activa" : "");
+      todas.textContent = "Todo";
+      todas.addEventListener("click", () => {
+        categoriaActiva = "";
+        renderizarCategorias();
+        renderizarProductos();
+      });
+      cont.appendChild(todas);
+
+      cats.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn" + (categoriaActiva === c.valor ? " activa" : "");
+        btn.textContent = c.etiqueta;
+        btn.addEventListener("click", () => {
+          categoriaActiva = c.valor;
+          renderizarCategorias();
+          renderizarProductos();
+        });
+        cont.appendChild(btn);
+      });
+    }
+
+    function renderizarProductos() {
+      const q = $("buscador").value.trim().toLowerCase();
+      const filtrados = productos.filter((p) => {
+        const matchCat = !categoriaActiva || (p.categoria || "").toLowerCase() === categoriaActiva.toLowerCase();
+        const matchTxt = !q ||
+          (p.nombre || "").toLowerCase().includes(q) ||
+          (p.descripcion || "").toLowerCase().includes(q);
+        return matchCat && matchTxt;
+      });
+
+      const grid = $("gridProductos");
+      grid.innerHTML = "";
+      if (!filtrados.length) {
+        grid.innerHTML = '<div class="vacio">No hay productos para mostrar.</div>';
+        return;
+      }
+
+      filtrados.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          ${p.imagen_url
+            ? `<img src="${p.imagen_url}" alt="${p.nombre}">`
+            : `<div class="card-sin-foto">Sin foto</div>`}
+          <div class="card-body">
+            <span class="card-cat">${p.categoria || ""}</span>
+            <h3 class="card-titulo">${p.nombre}</h3>
+            ${p.descripcion ? `<p class="card-desc">${p.descripcion}</p>` : ""}
+            <div class="card-pie">
+              <span class="precio">${formatoMoneda(p.precio, tiendaActual.moneda)}</span>
+              <button class="btn btn-primario agregar-btn" type="button">Agregar</button>
+            </div>
+          </div>`;
+        card.querySelector(".agregar-btn").addEventListener("click", () => agregarAlCarrito(p));
+        grid.appendChild(card);
+      });
+    }
+
+    function agregarAlCarrito(prod) {
+      const existente = carrito.find((i) => i.clave === prod.clave);
+      if (existente) existente.cant += 1;
+      else carrito.push({ clave: prod.clave, nombre: prod.nombre, precio: Number(prod.precio || 0), cant: 1 });
+      actualizarCarritoUI();
+    }
+
+    function actualizarCarritoUI() {
+      const totalCant = carrito.reduce((acc, i) => acc + i.cant, 0);
+      const totalMonto = carrito.reduce((acc, i) => acc + i.cant * i.precio, 0);
+      $("contadorCarrito").textContent = totalCant;
+      $("totalCarrito").textContent = formatoMoneda(totalMonto, tiendaActual?.moneda);
+
+      const cont = $("itemsCarrito");
+      cont.innerHTML = "";
+      if (!carrito.length) {
+        cont.innerHTML = '<p style="color:var(--muted)">El carrito está vacío.</p>';
+        return;
+      }
+      carrito.forEach((item, idx) => {
+        const fila = document.createElement("div");
+        fila.className = "item-carrito";
+        fila.innerHTML = `
+          <div>
+            <strong>${item.nombre}</strong>
+            <div style="font-size:12px;color:var(--muted)">${formatoMoneda(item.precio, tiendaActual.moneda)} c/u</div>
+          </div>
+          <div class="cant-ctrl">
+            <button type="button" class="menos">−</button>
+            <span>${item.cant}</span>
+            <button type="button" class="mas">+</button>
+          </div>`;
+        fila.querySelector(".menos").addEventListener("click", () => {
+          item.cant -= 1;
+          if (item.cant <= 0) carrito.splice(idx, 1);
+          actualizarCarritoUI();
+        });
+        fila.querySelector(".mas").addEventListener("click", () => {
+          item.cant += 1;
+          actualizarCarritoUI();
+        });
+        cont.appendChild(fila);
+      });
+    }
+
+    async function cargarCatalogo() {
+      const { data, error } = await clienteSupabase
+        .from("catalogo_precios")
+        .select("clave,nombre,categoria,precio,descripcion,imagen_url,activo")
+        .eq("tienda_id", tiendaActual.id)
+        .eq("activo", true)
+        .order("nombre", { ascending: true });
+
+      console.log("tiendaActual:", tiendaActual);
+      console.log("catalogo data/error:", data, error);
+
+      if (error) {
+        $("gridProductos").innerHTML = `<div class="vacio">Error al cargar productos: ${error.message}</div>`;
+        return;
+      }
+      productos = data || [];
+      renderizarCategorias();
+      renderizarProductos();
+    }
+
+    $("buscador").addEventListener("input", renderizarProductos);
+    $("btnAbrirCarrito").addEventListener("click", () => {
+      actualizarCarritoUI();
+      $("modalCarrito").classList.remove("oculto");
+    });
+    $("btnCerrarCarrito").addEventListener("click", () => $("modalCarrito").classList.add("oculto"));
+    $("modalCarrito").addEventListener("click", (e) => {
+      if (e.target === $("modalCarrito")) $("modalCarrito").classList.add("oculto");
+    });
+
+    $("btnEnviarWhatsApp").addEventListener("click", async () => {
+      if (!carrito.length) return;
+      const total = carrito.reduce((acc, i) => acc + i.cant * i.precio, 0);
+      const lineas = carrito.map((i) => `• ${i.cant}× ${i.nombre} (${formatoMoneda(i.cant * i.precio, tiendaActual.moneda)})`);
+      const encabezado = tiendaActual.mensaje_whatsapp_base || `Hola ${tiendaActual.nombre}, quiero hacer este pedido:`;
+      const mensajeTexto = `${encabezado}\n${lineas.join("\n")}\nTotal: ${formatoMoneda(total, tiendaActual.moneda)}`;
+
+      await clienteSupabase.from("pedidos_whatsapp").insert({
+        tienda_id: tiendaActual.id,
+        tienda_identificador: tiendaActual.slug,
+        items: carrito,
+        total,
+        mensaje_whatsapp: mensajeTexto,
+        estado: "pendiente"
+      });
+
+      const tel = (tiendaActual.whatsapp_numero || "").replace(/\D/g, "");
+      const url = tel
+        ? `https://wa.me/${tel}?text=${encodeURIComponent(mensajeTexto)}`
+        : `https://wa.me/?text=${encodeURIComponent(mensajeTexto)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      tiendaActual = await cargarConfiguracionTenant(clienteSupabase, "mtropa");
+      if (!tiendaActual) return;
+
+      $("bloqueoTienda").classList.add("oculto");
+      $("appTienda").classList.remove("oculto");
+      $("nombreTienda").textContent = tiendaActual.nombre;
+      $("subtituloTienda").textContent = tiendaActual.horarios || "";
+      $("badgeTienda").textContent = (tiendaActual.nombre || "MT").slice(0, 2).toUpperCase();
+
+      if (tiendaActual.logo_url) {
+        $("logoTienda").src = tiendaActual.logo_url;
+        $("logoTienda").classList.remove("oculto");
+        $("badgeTienda").classList.add("oculto");
+      }
+
+      await cargarCatalogo();
+    });
+  </script>
+</body>
+</html>
