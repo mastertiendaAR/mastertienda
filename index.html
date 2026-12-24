@@ -505,7 +505,7 @@
     <script>
         const SUPABASE_URL = "https://inopyaiisruyqdlhibkt.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z";
-        const USAR_SUPABASE_DIRECTORIO = false; // Cambiá a true si querés leer locales activos desde RPC/vista
+        const USAR_SUPABASE_DIRECTORIO = false;
 
         const localesFallback = [
             {
@@ -513,7 +513,7 @@
                 nombre: "MT Bebidas",
                 categoria: "Bebidas",
                 descripcion: "Combos, tragos y bebidas individuales. Armá tu pedido online.",
-                url: "tienda.html?tienda=mtbebidas",
+                url: "./MT_Bebidas/index.html",
                 activo: true
             },
             {
@@ -521,7 +521,7 @@
                 nombre: "MT Ropa",
                 categoria: "Indumentaria",
                 descripcion: "Remeras, buzos, pantalones, shorts y gorras. Elegí tu talle y pedí por WhatsApp.",
-                url: "tienda.html?tienda=mtropa",
+                url: "./MT_Ropa/index.html",
                 activo: true
             },
             {
@@ -546,22 +546,21 @@
                 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
                     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
                 });
-                const slugs = localesFallback.map((l) => l.slug).filter(Boolean);
                 const resultados = await Promise.all(
-                    slugs.map(async (slug) => {
-                        const { data, error } = await sb.rpc("obtener_config_tienda", { p_identificador: slug });
-                        const base = localesFallback.find((x) => x.slug === slug) || {};
+                    localesFallback.map(async (base) => {
+                        if (!base.slug) return base;
+                        const { data, error } = await sb.rpc("obtener_config_tienda", { p_identificador: base.slug });
                         if (error || !Array.isArray(data) || !data[0]) {
-                            return { ...base, slug, activo: false, estadoLabel: "Próximamente" };
+                            return { ...base, activo: Boolean(base.url), estadoLabel: base.url ? "Entrar" : "Próximamente" };
                         }
                         const t = data[0];
                         const activa = Boolean(t.activa ?? true) && ["prueba", "activa"].includes(t.estado_suscripcion);
                         return {
-                            slug: t.slug || slug,
-                            nombre: t.nombre || base.nombre || slug,
+                            ...base,
+                            nombre: t.nombre || base.nombre,
                             categoria: (t.rubro || base.categoria || "General").replace(/^./, (c) => c.toUpperCase()),
                             descripcion: base.descripcion || t.horarios || "Catálogo disponible.",
-                            url: activa ? `tienda.html?tienda=${encodeURIComponent(t.slug || slug)}` : "",
+                            url: activa ? base.url : "",
                             activo: activa,
                             estadoLabel: activa ? "Entrar" : "Suspendida"
                         };
