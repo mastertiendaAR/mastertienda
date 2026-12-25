@@ -62,6 +62,7 @@
     .contenido { max-width: 1180px; margin: auto; }
     .selector-tienda { width: min(340px, 100%); }
     .tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0; }
+    .tarjetas-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .tarjeta { background: white; border: 1px solid var(--borde); border-radius: 13px; padding: 19px; box-shadow: var(--sombra); }
     .tarjeta small { color: var(--muted); font-size: 12px; }
     .tarjeta strong { display: block; font-size: 25px; margin-top: 8px; }
@@ -86,6 +87,8 @@
     .stock-bajo { color: var(--ambar); background: #fff6e5; }
     .stock-agotado { color: var(--rojo); background: #fff0f1; }
     .stock-ilimitado { color: var(--muted); background: #f0f1f5; }
+    .chip-cupon { display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; margin: 2px 4px 2px 0; background: #f1f2ff; color: var(--primario); }
+    .chip-cupon.usado { background: #f0f1f5; color: var(--muted); text-decoration: line-through; }
     .acciones { display: flex; flex-wrap: wrap; gap: 7px; }
     .acciones button { padding: 7px 9px; font-size: 11px; }
     .vacio { text-align: center; padding: 42px 20px; color: var(--muted); font-size: 13px; }
@@ -102,6 +105,8 @@
     .modal-acciones { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
     .aviso { padding: 13px 15px; border-radius: 9px; background: #f1f2ff; color: #4849a7; font-size: 12px; line-height: 1.5; margin: 18px 20px; }
     .ayuda-campo { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .lista-cupones-modal { display: grid; gap: 8px; margin-top: 12px; }
+    .fila-cupon-modal { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; font-size: 12px; }
     @media (max-width: 850px) {
       .app { grid-template-columns: 1fr; }
       aside { padding: 15px; }
@@ -110,7 +115,7 @@
       .nav-titulo, .aside-abajo { display: none; }
       .nav-item { white-space: nowrap; }
       main { padding: 22px 15px; }
-      .tarjetas { grid-template-columns: 1fr; }
+      .tarjetas, .tarjetas-4 { grid-template-columns: 1fr; }
       .barra-superior { align-items: flex-start; flex-direction: column; }
     }
     @media (max-width: 520px) {
@@ -153,7 +158,7 @@
         <button id="navProductos" class="nav-item activo" type="button">▦ &nbsp; Productos</button>
         <button id="navPedidos" class="nav-item" type="button">▤ &nbsp; Pedidos</button>
         <button id="navAdmins" class="nav-item oculto" type="button">👥 &nbsp; Administradores</button>
-        <button class="nav-item" type="button" disabled title="Próximamente">▧ &nbsp; Fotografías</button>
+        <button id="navClub" class="nav-item" type="button">★ &nbsp; MT Club</button>
         <button class="nav-item" type="button" disabled title="Próximamente">⚙ &nbsp; Mi comercio</button>
       </nav>
       <div class="aside-abajo">Master Tienda<br>Panel multi-comercio</div>
@@ -255,6 +260,55 @@
               </table>
             </div>
             <div class="aviso">La creación de usuarios con contraseña utiliza la Edge Function <strong>crear-admin</strong> en Supabase para mantener la clave <code>service_role</code> protegida en el servidor.</div>
+          </section>
+        </div>
+
+        <!-- VISTA MT CLUB -->
+        <div id="vistaClub" class="oculto">
+          <div class="tarjetas tarjetas-4">
+            <div class="tarjeta"><small>Socios registrados</small><strong id="clubTotalSocios">—</strong></div>
+            <div class="tarjeta"><small>Cupones activos</small><strong id="clubCuponesActivos">—</strong></div>
+            <div class="tarjeta"><small>Cupones canjeados</small><strong id="clubCuponesUsados">—</strong></div>
+            <div class="tarjeta"><small>Meta de puntos</small><strong>10 pts</strong></div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-cabecera">
+              <div>
+                <h3>Socios y cupones de MT Club</h3>
+                <p>Programa global por DNI: ajustá puntos, emití cupones manuales o revisá su estado de uso.</p>
+              </div>
+              <div class="acciones">
+                <button id="btnEmitirCuponClub" class="btn btn-principal" type="button">＋ Emitir cupón</button>
+                <button id="btnRefrescarClub" class="btn btn-secundario" type="button">Actualizar</button>
+              </div>
+            </div>
+            <div class="filtros">
+              <input id="busquedaClub" type="search" placeholder="Buscar socio por nombre o DNI...">
+              <select id="filtroCuponClub">
+                <option value="todos">Todos los cupones</option>
+                <option value="disponible">Con cupones activos</option>
+                <option value="usado">Con cupones usados</option>
+              </select>
+            </div>
+            <div class="tabla-contenedor">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Socio</th>
+                    <th>DNI</th>
+                    <th>Puntos</th>
+                    <th>Cupones</th>
+                    <th>Última compra</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaClub">
+                  <tr><td colspan="6" class="vacio">Cargando socios de MT Club...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="aviso">Los cupones emitidos aquí respetan el formato leído por las tiendas (<code>codigo</code>, <code>tipo_descuento</code>, <code>valor_descuento</code>, <code>usado</code>).</div>
           </section>
         </div>
 
@@ -364,6 +418,50 @@
     </div>
   </div>
 
+  <!-- MODAL EMITIR CUPÓN MT CLUB -->
+  <div id="modalCuponClubFondo" class="modal-fondo oculto">
+    <div class="modal">
+      <h3>Emitir cupón MT Club</h3>
+      <p class="subtitulo">Asigná un código de descuento a un socio por DNI.</p>
+      <form id="formCuponClub">
+        <label for="cuponDni">DNI del socio</label>
+        <input id="cuponDni" required inputmode="numeric" pattern="[0-9]{7,9}" placeholder="Ej.: 35123456">
+        <label for="cuponCodigo">Código (opcional, se autogenera si lo dejás vacío)</label>
+        <input id="cuponCodigo" maxlength="32" placeholder="Ej.: MTCLUB15" style="text-transform:uppercase">
+        <div class="fila-doble">
+          <div>
+            <label for="cuponTipo">Tipo de descuento</label>
+            <select id="cuponTipo">
+              <option value="porcentaje">Porcentaje (%)</option>
+              <option value="monto">Monto fijo ($)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cuponValor">Valor</label>
+            <input id="cuponValor" type="number" min="1" max="100" value="15" required>
+          </div>
+        </div>
+        <div class="modal-acciones">
+          <button id="btnCancelarCuponClub" class="btn btn-secundario" type="button">Cancelar</button>
+          <button id="btnGuardarCuponClub" class="btn btn-principal" type="submit">Emitir</button>
+        </div>
+      </form>
+      <div id="mensajeModalCuponClub" class="mensaje"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CUPONES DEL SOCIO -->
+  <div id="modalCuponesSocioFondo" class="modal-fondo oculto">
+    <div class="modal">
+      <h3 id="tituloCuponesSocio">Cupones del socio</h3>
+      <p id="subtituloCuponesSocio" class="subtitulo"></p>
+      <div id="listaCuponesSocio" class="lista-cupones-modal"></div>
+      <div class="modal-acciones">
+        <button id="btnCerrarCuponesSocio" class="btn btn-principal" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
 <script>
   const SUPABASE_URL = "https://inopyaiisruyqdlhibkt.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z";
@@ -410,6 +508,8 @@
   let productos = [];
   let pedidos = [];
   let administradores = [];
+  let sociosClub = [];
+  let cuponesClub = [];
   let pestanaActiva = "productos";
   let productoEnEdicion = null;
   let adminEnEdicion = null;
@@ -514,10 +614,12 @@
     $("navProductos").classList.toggle("activo", pestana === "productos");
     $("navPedidos").classList.toggle("activo", pestana === "pedidos");
     $("navAdmins").classList.toggle("activo", pestana === "admins");
+    $("navClub").classList.toggle("activo", pestana === "club");
 
     ocultar("vistaProductos");
     ocultar("vistaPedidos");
     ocultar("vistaAdmins");
+    ocultar("vistaClub");
 
     if (pestana === "productos") {
       mostrar("bloqueSelectorTienda");
@@ -531,6 +633,12 @@
       $("subtituloSeccion").textContent = "Pedidos enviados por WhatsApp para el comercio seleccionado.";
       mostrar("vistaPedidos");
       cargarPedidos();
+    } else if (pestana === "club") {
+      mostrar("bloqueSelectorTienda");
+      $("tituloSeccion").textContent = "MT Club";
+      $("subtituloSeccion").textContent = "Administrá socios, puntos globales por DNI y cupones de descuento.";
+      mostrar("vistaClub");
+      cargarClubMT();
     } else {
       ocultar("bloqueSelectorTienda");
       $("tituloSeccion").textContent = "Administradores";
@@ -543,7 +651,9 @@
   $("navProductos").addEventListener("click", () => cambiarPestana("productos"));
   $("navPedidos").addEventListener("click", () => cambiarPestana("pedidos"));
   $("navAdmins").addEventListener("click", () => cambiarPestana("admins"));
+  $("navClub").addEventListener("click", () => cambiarPestana("club"));
   $("btnRefrescarPedidos").addEventListener("click", cargarPedidos);
+  $("btnRefrescarClub").addEventListener("click", cargarClubMT);
 
   function poblarCategoriasModal(tiendaId, categoriaActual = "") {
     const select = $("productoCategoria");
@@ -610,7 +720,7 @@
 
   $("btnSalir").addEventListener("click", async () => {
     await clienteSupabase.auth.signOut();
-    usuarioActual = null; esPropietario = false; productos = []; pedidos = []; administradores = [];
+    usuarioActual = null; esPropietario = false; productos = []; pedidos = []; administradores = []; sociosClub = []; cuponesClub = [];
     ocultar("navAdmins");
     ocultar("aplicacion"); mostrar("pantallaLogin");
     mensaje("mensajeLogin", "Sesión cerrada.");
@@ -666,6 +776,7 @@
     $("selectorTienda").disabled = tiendas.length === 1;
     await cargarPermisosTienda(tiendaSeleccionada());
     if (pestanaActiva === "pedidos") await cargarPedidos();
+    else if (pestanaActiva === "club") await cargarClubMT();
     else if (pestanaActiva === "admins" && esPropietario) await cargarAdministradores();
     else await cargarProductos();
   }
@@ -673,6 +784,7 @@
   $("selectorTienda").addEventListener("change", async () => {
     await cargarPermisosTienda(tiendaSeleccionada());
     if (pestanaActiva === "pedidos") cargarPedidos();
+    else if (pestanaActiva === "club") cargarClubMT();
     else cargarProductos();
   });
 
@@ -1019,6 +1131,237 @@
     if (e.target === $("modalAdminFondo")) ocultar("modalAdminFondo");
   });
 
+  // ---------- MT CLUB ----------
+  $("busquedaClub").addEventListener("input", renderizarClubMT);
+  $("filtroCuponClub").addEventListener("change", renderizarClubMT);
+
+  async function cargarClubMT() {
+    $("tablaClub").innerHTML = '<tr><td colspan="6" class="vacio">Cargando socios de MT Club...</td></tr>';
+    try {
+      const { data: clientes, error: errCli } = await clienteSupabase
+        .from("clientes_mt")
+        .select("*")
+        .order("nombre", { ascending: true });
+      if (errCli) throw new Error(errCli.message || "No se pudieron cargar los socios.");
+
+      const { data: cupones, error: errCup } = await clienteSupabase
+        .from("cupones_mt")
+        .select("*");
+
+      const tablaCuponesFaltante =
+        errCup && /could not find the table|schema cache|does not exist/i.test(errCup.message || "");
+
+      if (errCup && !tablaCuponesFaltante) {
+        throw new Error(errCup.message || "No se pudieron cargar los cupones.");
+      }
+
+      sociosClub = clientes || [];
+      cuponesClub = tablaCuponesFaltante
+        ? []
+        : (cupones || []).slice().sort((a, b) => {
+            const fa = new Date(a.creado_en || a.created_at || 0).getTime();
+            const fb = new Date(b.creado_en || b.created_at || 0).getTime();
+            return fb - fa;
+          });
+
+      renderizarClubMT();
+      mensaje(
+        "mensajeApp",
+        tablaCuponesFaltante
+          ? "Socios cargados. Creá la tabla public.cupones_mt para gestionar cupones."
+          : "MT Club actualizado.",
+        tablaCuponesFaltante ? "" : "ok"
+      );
+    } catch (error) {
+      $("tablaClub").innerHTML = '<tr><td colspan="6" class="vacio">No se pudo cargar MT Club.</td></tr>';
+      mensaje("mensajeApp", "Error en MT Club: " + error.message, "error");
+    }
+  }
+
+  function renderizarClubMT() {
+    const q = $("busquedaClub").value.trim().toLowerCase();
+    const filtroCup = $("filtroCuponClub").value;
+
+    const cuponesPorDni = new Map();
+    cuponesClub.forEach(c => {
+      const arr = cuponesPorDni.get(String(c.dni)) || [];
+      arr.push(c);
+      cuponesPorDni.set(String(c.dni), arr);
+    });
+
+    $("clubTotalSocios").textContent = sociosClub.length;
+    $("clubCuponesActivos").textContent = cuponesClub.filter(c => !c.usado).length;
+    $("clubCuponesUsados").textContent = cuponesClub.filter(c => Boolean(c.usado)).length;
+
+    const filtrados = sociosClub.filter(s => {
+      const dniStr = String(s.dni || "");
+      const coincideTexto = !q || String(s.nombre || "").toLowerCase().includes(q) || dniStr.includes(q);
+      if (!coincideTexto) return false;
+      const listaCup = cuponesPorDni.get(dniStr) || [];
+      if (filtroCup === "disponible") return listaCup.some(c => !c.usado);
+      if (filtroCup === "usado") return listaCup.some(c => Boolean(c.usado));
+      return true;
+    });
+
+    const tbody = $("tablaClub");
+    tbody.innerHTML = "";
+    if (!filtrados.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="vacio">No hay socios que coincidan con el filtro.</td></tr>';
+      return;
+    }
+
+    filtrados.forEach(s => {
+      const dniStr = String(s.dni || "");
+      const listaCup = cuponesPorDni.get(dniStr) || [];
+      const ultimaCompra = s.ultima_compra_fecha || s.ultima_compra || s.actualizado_en || s.creado_en;
+      const fila = document.createElement("tr");
+      fila.innerHTML = `
+        <td><strong></strong></td>
+        <td></td>
+        <td><span class="stock-badge stock-ok"></span></td>
+        <td class="celda-cupones"></td>
+        <td></td>
+        <td>
+          <div class="acciones">
+            <button class="btn btn-secundario sum-pt" type="button">+1 pt</button>
+            <button class="btn btn-secundario res-pt" type="button">-1 pt</button>
+            <button class="btn btn-secundario cup-btn" type="button">+ Cupón</button>
+            <button class="btn btn-secundario ver-cup-btn" type="button">Cupones (${listaCup.length})</button>
+          </div>
+        </td>`;
+      fila.children[0].children[0].textContent = s.nombre || "Sin nombre";
+      fila.children[1].textContent = dniStr;
+      fila.children[2].children[0].textContent = `${Number(s.puntos || 0)} / 10 pts`;
+      fila.children[4].textContent = ultimaCompra ? new Date(ultimaCompra).toLocaleDateString("es-AR") : "—";
+
+      const celdaCup = fila.querySelector(".celda-cupones");
+      if (!listaCup.length) {
+        celdaCup.innerHTML = '<span style="color:var(--muted);font-size:12px">Sin cupones</span>';
+      } else {
+        listaCup.slice(0, 3).forEach(c => {
+          const span = document.createElement("span");
+          span.className = "chip-cupon" + (c.usado ? " usado" : "");
+          const val = c.tipo_descuento === "monto" ? formatoARS(c.valor_descuento) : `-${c.valor_descuento}%`;
+          span.textContent = `${c.codigo} (${val})`;
+          celdaCup.appendChild(span);
+        });
+      }
+
+      fila.querySelector(".sum-pt").addEventListener("click", () => ajustarPuntosClub(s, 1));
+      fila.querySelector(".res-pt").addEventListener("click", () => ajustarPuntosClub(s, -1));
+      fila.querySelector(".cup-btn").addEventListener("click", () => abrirModalCuponClub(dniStr));
+      fila.querySelector(".ver-cup-btn").addEventListener("click", () => abrirModalCuponesSocio(s, listaCup));
+      tbody.appendChild(fila);
+    });
+  }
+
+  async function ajustarPuntosClub(socio, delta) {
+    if (!esPropietario) return mostrarAlertaSinPermiso("ajustar puntos de MT Club");
+    const nuevoValor = Math.max(0, Math.min(10, Number(socio.puntos || 0) + delta));
+    try {
+      const { error: errRpc } = await clienteSupabase.rpc("admin_ajustar_puntos_mt", {
+        p_dni: String(socio.dni),
+        p_delta: delta
+      });
+      if (errRpc) {
+        const { error: errUpd } = await clienteSupabase
+          .from("clientes_mt")
+          .update({ puntos: nuevoValor })
+          .eq("dni", String(socio.dni));
+        if (errUpd) throw errUpd;
+      }
+      await cargarClubMT();
+      mensaje("mensajeApp", `Puntos actualizados para ${socio.nombre} (${nuevoValor}/10).`, "ok");
+    } catch (error) {
+      mensaje("mensajeApp", "No se pudieron actualizar los puntos: " + error.message, "error");
+    }
+  }
+
+  function abrirModalCuponClub(dniPrefill = "") {
+    if (!esPropietario) return mostrarAlertaSinPermiso("emitir cupones de MT Club");
+    $("cuponDni").value = dniPrefill;
+    $("cuponCodigo").value = "";
+    $("cuponTipo").value = "porcentaje";
+    $("cuponValor").value = "15";
+    mensaje("mensajeModalCuponClub", "");
+    mostrar("modalCuponClubFondo");
+  }
+
+  $("btnEmitirCuponClub").addEventListener("click", () => abrirModalCuponClub(""));
+  $("btnCancelarCuponClub").addEventListener("click", () => ocultar("modalCuponClubFondo"));
+  $("modalCuponClubFondo").addEventListener("click", (e) => {
+    if (e.target === $("modalCuponClubFondo")) ocultar("modalCuponClubFondo");
+  });
+
+  $("formCuponClub").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!esPropietario) return mostrarAlertaSinPermiso("emitir cupones de MT Club");
+    const dni = $("cuponDni").value.trim();
+    const codigoIngresado = $("cuponCodigo").value.trim().toUpperCase();
+    const codigo = codigoIngresado || `MT-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    const tipo_descuento = $("cuponTipo").value;
+    const valor_descuento = Number($("cuponValor").value);
+    const tiendaOrigen = NOMBRES_TIENDAS[tiendaSeleccionada()] || "MT";
+
+    $("btnGuardarCuponClub").disabled = true;
+    mensaje("mensajeModalCuponClub", "Emitiendo cupón...");
+    try {
+      const { error } = await clienteSupabase.from("cupones_mt").insert({
+        dni,
+        codigo,
+        tipo_descuento,
+        valor_descuento,
+        usado: false,
+        tienda_origen: tiendaOrigen
+      });
+      if (error) throw error;
+      ocultar("modalCuponClubFondo");
+      await cargarClubMT();
+      mensaje("mensajeApp", `Cupón ${codigo} emitido para DNI ${dni}.`, "ok");
+    } catch (error) {
+      mensaje("mensajeModalCuponClub", error.message || "No se pudo emitir el cupón.", "error");
+    } finally {
+      $("btnGuardarCuponClub").disabled = false;
+    }
+  });
+
+  function abrirModalCuponesSocio(socio, listaCup) {
+    $("tituloCuponesSocio").textContent = `Cupones de ${socio.nombre || "Socio"}`;
+    $("subtituloCuponesSocio").textContent = `DNI ${socio.dni} · Saldo: ${Number(socio.puntos || 0)} / 10 pts`;
+    const cont = $("listaCuponesSocio");
+    cont.innerHTML = "";
+    if (!listaCup.length) {
+      cont.innerHTML = '<p class="vacio" style="padding:16px">Este socio no tiene cupones registrados.</p>';
+    } else {
+      listaCup.forEach(c => {
+        const fila = document.createElement("div");
+        fila.className = "fila-cupon-modal";
+        const val = c.tipo_descuento === "monto" ? formatoARS(c.valor_descuento) : `${c.valor_descuento}% OFF`;
+        fila.innerHTML = `
+          <div>
+            <strong>${c.codigo}</strong> · ${val}<br>
+            <small style="color:var(--muted)">${c.tienda_origen || "MT"} · ${c.usado ? "Usado" : "Disponible"}</small>
+          </div>
+          <button class="btn ${c.usado ? "btn-secundario" : "btn-peligro"}" type="button" style="padding:6px 10px;font-size:11px">
+            ${c.usado ? "Reactivar" : "Marcar usado"}
+          </button>`;
+        fila.querySelector("button").addEventListener("click", async () => {
+          const { error } = await clienteSupabase.from("cupones_mt").update({ usado: !c.usado }).eq("id", c.id);
+          if (error) return alert("No se pudo actualizar el cupón: " + error.message);
+          ocultar("modalCuponesSocioFondo");
+          await cargarClubMT();
+        });
+        cont.appendChild(fila);
+      });
+    }
+    mostrar("modalCuponesSocioFondo");
+  }
+
+  $("btnCerrarCuponesSocio").addEventListener("click", () => ocultar("modalCuponesSocioFondo"));
+  $("modalCuponesSocioFondo").addEventListener("click", (e) => {
+    if (e.target === $("modalCuponesSocioFondo")) ocultar("modalCuponesSocioFondo");
+  });
+
   // ---------- MODAL PRODUCTO ----------
   $("btnNuevo").addEventListener("click", () => {
     if (!exigirPermiso("puede_gestionar_productos", "crear nuevos productos")) return;
@@ -1150,7 +1493,7 @@
   clienteSupabase.auth.getSession().then(({ data }) => { if (data.session) iniciarPanel(); });
   clienteSupabase.auth.onAuthStateChange((_e, sesion) => {
     if (!sesion) {
-      usuarioActual = null; esPropietario = false; productos = []; pedidos = []; administradores = [];
+      usuarioActual = null; esPropietario = false; productos = []; pedidos = []; administradores = []; sociosClub = []; cuponesClub = [];
       ocultar("navAdmins"); ocultar("aplicacion"); mostrar("pantallaLogin");
     }
   });
