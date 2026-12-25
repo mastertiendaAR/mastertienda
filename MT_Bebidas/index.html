@@ -990,9 +990,35 @@
                 $('estadoCodigoPromocional').className = 'ok'; renderCarrito(); return;
             }
             const { data, error } = await supabaseClient.rpc('validar_codigo_tienda', { p_tienda: TIENDA, p_codigo: codigo, p_importe: totalBrutoCarrito() });
-            if (error || !data?.valido) { $('estadoCodigoPromocional').textContent = data?.mensaje || 'El código no es válido.'; $('estadoCodigoPromocional').className = 'error'; return; }
-            codigoPromocionalAplicado = data; $('btnAplicarCodigo').textContent = 'Quitar';
-            $('estadoCodigoPromocional').textContent = '¡Código aplicado! ' + data.titulo; $('estadoCodigoPromocional').className = 'ok'; renderCarrito();
+            if (!error && data?.valido) {
+                codigoPromocionalAplicado = data;
+                $('btnAplicarCodigo').textContent = 'Quitar';
+                $('estadoCodigoPromocional').textContent = '¡Código aplicado! ' + data.titulo;
+                $('estadoCodigoPromocional').className = 'ok';
+                renderCarrito();
+                return;
+            }
+            const { data: cuponMT, error: errCuponMT } = await supabaseClient.rpc('validar_cupon_mt', {
+                p_codigo: codigo,
+                p_dni: sesionPuntos?.dni || null,
+                p_tienda: TIENDA
+            });
+            if (!errCuponMT && cuponMT?.valido) {
+                codigoPromocionalAplicado = {
+                    codigo: cuponMT.codigo || codigo,
+                    tipo_descuento: cuponMT.tipo_descuento || 'porcentaje',
+                    valor_descuento: Number(cuponMT.valor_descuento || 0),
+                    esPuntosMT: true,
+                    titulo: cuponMT.titulo || 'Cupón MT Club'
+                };
+                $('btnAplicarCodigo').textContent = 'Quitar';
+                $('estadoCodigoPromocional').textContent = `¡Cupón MT Club aplicado! -${codigoPromocionalAplicado.valor_descuento}%`;
+                $('estadoCodigoPromocional').className = 'ok';
+                renderCarrito();
+                return;
+            }
+            $('estadoCodigoPromocional').textContent = cuponMT?.mensaje || data?.mensaje || 'El código no es válido.';
+            $('estadoCodigoPromocional').className = 'error';
         });
 
         $('btnWhatsapp').addEventListener('click', async () => {
