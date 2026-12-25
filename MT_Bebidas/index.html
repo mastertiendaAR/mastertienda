@@ -127,120 +127,169 @@
             font-weight: 800;
         }
 
+        /* MT Club VIP */
+        .mt-club {
+            --club-bg: linear-gradient(135deg, rgba(189, 92, 255, .16), rgba(255, 79, 154, .08) 55%, rgba(23, 21, 32, .95));
+            --club-borde: rgba(189, 92, 255, .38);
+            --club-glow: 0 14px 36px rgba(189, 92, 255, .14);
+            --club-acento: linear-gradient(90deg, #bd5cff, #ff4f9a);
+            --club-texto: #f8f6fc;
+            --club-suave: #b8b1c8;
+            --club-chip-bg: rgba(69, 214, 154, .12);
+            --club-chip-borde: rgba(69, 214, 154, .5);
+            --club-chip-texto: #45d69a;
+            --club-btn-bg: rgba(255, 255, 255, .07);
+            --club-btn-borde: rgba(255, 255, 255, .16);
+
+            width: min(1160px, 100%);
+            margin: 1.25rem auto 0;
+            padding: 0 1.5rem;
+        }
+
+        .mt-club__card {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.35fr 1fr auto;
+            gap: 1rem 1.5rem;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            border: 1.5px solid var(--club-borde);
+            border-radius: 20px;
+            background: var(--club-bg);
+            color: var(--club-texto);
+            box-shadow: var(--club-glow);
+        }
+
+        .mt-club__eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--club-suave);
+        }
+
+        .mt-club__dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #45d69a;
+            box-shadow: 0 0 10px #45d69a;
+        }
+
+        .mt-club__user { margin: .2rem 0 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
+        .mt-club__sub { margin: .15rem 0 0; font-size: .86rem; color: var(--club-suave); }
+        .mt-club__progreso { min-width: 220px; }
+        .mt-club__progreso-top { display: flex; justify-content: space-between; align-items: baseline; font-size: .84rem; font-weight: 700; margin-bottom: .45rem; }
+        .mt-club__track { position: relative; height: 10px; border-radius: 999px; background: rgba(128, 128, 128, .22); overflow: hidden; }
+        .mt-club__fill { height: 100%; width: 0%; border-radius: 999px; background: var(--club-acento); transition: width .45s cubic-bezier(.22, .61, .36, 1); }
+        .mt-club__sellos { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: .45rem; }
+        .mt-club__sello { height: 5px; border-radius: 999px; background: rgba(128, 128, 128, .25); }
+        .mt-club__sello.is-on { background: var(--club-acento); }
+        .mt-club__codigos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+        .mt-club__chip {
+            display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem;
+            border-radius: 999px; border: 1px solid var(--club-chip-borde);
+            background: var(--club-chip-bg); color: var(--club-chip-texto);
+            font-size: .8rem; font-weight: 800; cursor: pointer;
+        }
+        .mt-club__chip:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .mt-club__acciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+        .mt-club__btn {
+            padding: .62rem 1rem; border-radius: 12px;
+            border: 1px solid var(--club-btn-borde); background: var(--club-btn-bg);
+            color: var(--club-texto); font-size: .88rem; font-weight: 700; cursor: pointer;
+        }
+        @media (max-width: 820px) { .mt-club__card { grid-template-columns: 1fr; } }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+            padding: 1rem; background: rgba(0, 0, 0, .65); backdrop-filter: blur(6px);
+        }
+        .modal-box {
+            width: min(440px, 100%); padding: 1.6rem; border: 1px solid var(--borde);
+            border-radius: 20px; background: var(--superficie); box-shadow: var(--sombra);
+        }
+        .modal-box h3 { margin: 0 0 .4rem; font-size: 1.35rem; }
+        .modal-box p { margin: 0 0 1rem; color: var(--suave); font-size: .92rem; }
+        .modal-campo { margin-bottom: .9rem; }
+        .modal-campo label { display: block; font-size: .9rem; margin-bottom: .3rem; }
+        .modal-campo input {
+            width: 100%; padding: .75rem .9rem; border: 1px solid var(--borde);
+            border-radius: 10px; background: #100e17; color: var(--texto);
+        }
+
         main { width: min(1160px, 100%); margin: 0 auto; padding: 0 1.5rem 4rem; }
         section { padding-top: 4rem; }
 
         h2 {
-            position: relative;
-            display: flex;
-            align-items: center;
-            gap: .8rem;
-            margin: 0 0 1.7rem;
-            font-size: clamp(1.65rem, 4vw, 2.25rem);
-            font-weight: 800;
-            letter-spacing: -.045em;
+            position: relative; display: flex; align-items: center; gap: .8rem;
+            margin: 0 0 1.7rem; font-size: clamp(1.65rem, 4vw, 2.25rem); font-weight: 800; letter-spacing: -.045em;
         }
-
         h2::before {
-            content: "";
-            display: block;
-            width: 5px;
-            height: 1.7rem;
-            flex: none;
-            border-radius: 10px;
-            background: linear-gradient(180deg, var(--acento), var(--acento2));
-            box-shadow: 0 0 16px rgba(189, 92, 255, .3);
+            content: ""; display: block; width: 5px; height: 1.7rem; flex: none; border-radius: 10px;
+            background: linear-gradient(180deg, var(--acento), var(--acento2)); box-shadow: 0 0 16px rgba(189, 92, 255, .3);
         }
 
         .foto {
-            width: 100%;
-            aspect-ratio: 4 / 5;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(255,255,255,.07);
-            border-radius: 14px;
-            background: #ffffff;
-            color: var(--suave);
-            font-size: 3rem;
+            width: 100%; aspect-ratio: 4 / 5; overflow: hidden; display: flex; align-items: center; justify-content: center;
+            border: 1px solid rgba(255,255,255,.07); border-radius: 14px; background: #ffffff; color: var(--suave); font-size: 3rem;
         }
-
         .foto img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .45s ease; background: #ffffff; }
 
         .btn, .card .agregar {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: .5rem;
-            padding: .85rem 1.2rem;
-            border: 1px solid transparent;
-            border-radius: 11px;
-            background: linear-gradient(110deg, #a948ed, #e34b9c);
-            color: #fff;
-            font-weight: 750;
-            cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+            padding: .85rem 1.2rem; border: 1px solid transparent; border-radius: 11px;
+            background: linear-gradient(110deg, #a948ed, #e34b9c); color: #fff; font-weight: 750; cursor: pointer;
             box-shadow: 0 5px 18px rgba(189, 92, 255, .16);
         }
-
         .btn:hover:not(:disabled), .card .agregar:hover:not(:disabled) {
-            filter: brightness(1.13);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(189, 92, 255, .25);
+            filter: brightness(1.13); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(189, 92, 255, .25);
         }
 
         #inicio { padding-top: 2rem; }
-
         .slider {
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(189, 92, 255, .3);
-            border-radius: 22px;
-            background: var(--superficie);
-            box-shadow: var(--sombra), 0 0 35px rgba(189, 92, 255, .07);
+            position: relative; overflow: hidden; border: 1px solid rgba(189, 92, 255, .3);
+            border-radius: 22px; background: var(--superficie); box-shadow: var(--sombra), 0 0 35px rgba(189, 92, 255, .07);
         }
-
         .slider-track { display: flex; transition: transform .55s cubic-bezier(.22, .61, .36, 1); }
         .slide { flex: 0 0 100%; min-width: 0; }
         .slide .foto { aspect-ratio: 1200 / 650; border: 0; border-radius: 0; background: #15121d; font-size: 5rem; }
         .slide .foto img { object-fit: cover; }
-
         .flecha {
             position: absolute; top: 50%; z-index: 2; display: grid; place-items: center;
-            width: 3rem; height: 3rem; transform: translateY(-50%);
-            border: 1px solid rgba(255,255,255,.2); border-radius: 50%;
-            background: rgba(12, 11, 18, .72); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer;
+            width: 3rem; height: 3rem; transform: translateY(-50%); border: 1px solid rgba(255,255,255,.2);
+            border-radius: 50%; background: rgba(12, 11, 18, .72); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer;
         }
         .flecha.prev { left: 1rem; }
         .flecha.next { right: 1rem; }
         .dots {
             position: absolute; bottom: 1rem; left: 50%; display: flex; gap: .55rem; padding: .5rem .8rem;
-            transform: translateX(-50%); border: 1px solid rgba(255,255,255,.1); border-radius: 999px;
-            background: rgba(12, 11, 18, .7);
+            transform: translateX(-50%); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: rgba(12, 11, 18, .7);
         }
         .dots button { width: .65rem; height: .65rem; padding: 0; border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: transparent; cursor: pointer; }
         .dots button[aria-current="true"] { width: 1.5rem; border-color: var(--acento2); border-radius: 999px; background: var(--acento2); }
 
         .armador {
-            max-width: 800px; margin: 0 auto; padding: 1.8rem;
-            border: 1px solid var(--borde); border-radius: 22px;
-            background: linear-gradient(145deg, #1b1925, #14121b); box-shadow: var(--sombra); counter-reset: paso;
+            max-width: 800px; margin: 0 auto; padding: 1.8rem; border: 1px solid var(--borde);
+            border-radius: 22px; background: linear-gradient(145deg, #1b1925, #14121b); box-shadow: var(--sombra); counter-reset: paso;
         }
         .paso { padding: 1.6rem 0; border-top: 1px solid rgba(255,255,255,.075); counter-increment: paso; }
         .paso:first-child { padding-top: 0; border-top: 0; }
         .paso-titulo { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; color: #f4effa; font-size: 1.12rem; font-weight: 750; }
         .paso-titulo::before {
             content: counter(paso, decimal-leading-zero); display: grid; place-items: center;
-            width: 2rem; height: 2rem; flex: none; border-radius: 9px;
-            background: rgba(189, 92, 255, .13); color: #d69bff; font-size: .8rem; font-weight: 800;
+            width: 2rem; height: 2rem; flex: none; border-radius: 9px; background: rgba(189, 92, 255, .13); color: #d69bff; font-size: .8rem; font-weight: 800;
         }
         .op-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: .75rem; }
         .op-card { position: relative; display: block; cursor: pointer; }
         .op-card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
         .op-card .texto {
             display: flex; flex-direction: column; justify-content: center; gap: .45rem;
-            min-height: 4.5rem; padding: .9rem; border: 1px solid var(--borde); border-radius: 13px;
-            background: #171520; color: #e9e2f1; font-weight: 650;
+            min-height: 4.5rem; padding: .9rem; border: 1px solid var(--borde); border-radius: 13px; background: #171520; color: #e9e2f1; font-weight: 650;
         }
         .op-card input:checked + .texto { border: 2px solid var(--acento); padding: calc(.9rem - 1px); background: linear-gradient(135deg, rgba(189, 92, 255, .16), rgba(255, 79, 154, .08)); color: #fff; }
         .lista.fila { display: flex; flex-wrap: wrap; gap: .65rem 1.8rem; }
@@ -273,15 +322,7 @@
         .card .cant-fila { display: flex; align-items: center; justify-content: space-between; color: var(--suave); font-size: .9rem; }
         .precio { color: #e6b7ff; font-size: 1.55rem; font-weight: 850; }
         .card .agregar { width: 100%; }
-        .aviso-stock {
-            margin: 1rem 0 0;
-            padding: .85rem 1.1rem;
-            border: 1px solid rgba(255, 107, 123, .45);
-            border-radius: 12px;
-            background: rgba(255, 107, 123, .12);
-            color: #ff8fa0;
-            font-weight: 650;
-        }
+        .aviso-stock { margin: 1rem 0 0; padding: .85rem 1.1rem; border: 1px solid rgba(255, 107, 123, .45); border-radius: 12px; background: rgba(255, 107, 123, .12); color: #ff8fa0; font-weight: 650; }
         #carrito { margin-top: 4rem; padding: 1.7rem; border: 1px solid rgba(189, 92, 255, .27); border-radius: 22px; background: linear-gradient(145deg, #1b1925, #14121b); }
         #carritoLista { list-style: none; margin: 0 0 1rem; padding: 0; }
         #carritoLista li { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -299,7 +340,7 @@
         .acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
         .btn-wa { background: linear-gradient(110deg, #20bd70, #39d99a); color: #062315; }
         .btn-sec { border: 1px solid var(--borde); background: rgba(255,255,255,.035); color: #d3ccdd; }
-        #estadoPedido, #estadoCodigoPromocional { min-height: 1.4em; margin-top: .75rem; font-size: .92rem; }
+        #estadoPedido, #estadoCodigoPromocional, #estadoLoginPuntos { min-height: 1.4em; margin-top: .75rem; font-size: .92rem; }
         .error { color: #ff709d; }
         .ok { color: var(--ok); }
         footer { padding: 2.5rem 1rem; border-top: 1px solid var(--borde); color: var(--suave); text-align: center; }
@@ -316,7 +357,53 @@
         <a href="#armar">🍹 Armar pedido</a>
         <a href="#productos">🥤 Bebidas</a>
         <a href="#carrito">🛒 Carrito <span id="contadorCarrito">0</span></a>
+        <button type="button" id="btnAbrirPuntos">⭐ Puntos MT</button>
     </nav>
+
+    <section class="mt-club" id="mtClubSection" data-theme="neon" aria-label="MT Club de puntos">
+        <div class="mt-club__card">
+            <div>
+                <span class="mt-club__eyebrow"><span class="mt-club__dot"></span>MT Club · Beneficio global</span>
+                <p class="mt-club__user" id="clubUsuario">Iniciá sesión con Nombre y DNI</p>
+                <p class="mt-club__sub" id="clubSub">1 punto por día en cualquier local MT · Cupón cada 10 puntos</p>
+            </div>
+            <div class="mt-club__progreso">
+                <div class="mt-club__progreso-top">
+                    <span>Progreso al cupón</span>
+                    <strong id="clubRatio">0 / 10 pts</strong>
+                </div>
+                <div class="mt-club__track"><div class="mt-club__fill" id="clubFill"></div></div>
+                <div class="mt-club__sellos" id="clubSellos" aria-hidden="true"></div>
+            </div>
+            <div class="mt-club__acciones">
+                <button type="button" class="mt-club__btn" id="clubBtnLogin">Iniciar sesión</button>
+                <button type="button" class="mt-club__btn" id="clubBtnSalir" hidden>Salir</button>
+            </div>
+            <div class="mt-club__codigos" id="clubCodigos" hidden></div>
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="modalPuntos" hidden role="dialog" aria-modal="true" aria-labelledby="tituloModalPuntos">
+        <div class="modal-box">
+            <h3 id="tituloModalPuntos">Club de Puntos MT</h3>
+            <p>1 compra por día suma 1 punto en todos los comercios MT. A los 10 puntos recibís un código de descuento.</p>
+            <form id="formPuntos">
+                <div class="modal-campo">
+                    <label for="puntosNombre">Nombre completo</label>
+                    <input type="text" id="puntosNombre" required autocomplete="name">
+                </div>
+                <div class="modal-campo">
+                    <label for="puntosDni">DNI (sin puntos ni espacios)</label>
+                    <input type="text" id="puntosDni" required inputmode="numeric" pattern="[0-9]{7,9}" placeholder="Ej. 35123456">
+                </div>
+                <div class="acciones">
+                    <button type="submit" class="btn" style="flex:1">Ingresar</button>
+                    <button type="button" class="btn btn-sec" id="btnCerrarModalPuntos">Cerrar</button>
+                </div>
+                <p id="estadoLoginPuntos" role="status"></p>
+            </form>
+        </div>
+    </div>
 
     <section class="bloqueo-tenant" id="bloqueoTenant" hidden>
         <h2 id="tituloBloqueo">Tienda suspendida</h2>
@@ -396,9 +483,9 @@
             <ul id="carritoLista"></ul>
 
             <div class="promo-carrito">
-                <label for="codigoPromocional">Código promocional</label>
+                <label for="codigoPromocional">Código promocional o de puntos MT</label>
                 <div class="promo-fila">
-                    <input type="text" id="codigoPromocional" placeholder="Ingresá el código de tu tarjeta" autocomplete="off">
+                    <input type="text" id="codigoPromocional" placeholder="Ingresá el código de tu tarjeta o puntos" autocomplete="off">
                     <button type="button" id="btnAplicarCodigo">Aplicar</button>
                 </div>
                 <p id="estadoCodigoPromocional" role="status"></p>
@@ -430,6 +517,8 @@
     <script>
         let NUMERO_WHATSAPP = '5491127063086';
         const TIENDA = 'mtbebidas';
+        const TIENDA_UUID = '72910e12-e528-48f2-afcf-e0a36cecb995';
+        const TIENDA_IDENTIFICADOR = 'mt-bebidas';
         let NOMBRE_NEGOCIO = 'mtbebidas';
 
         const portada = [
@@ -486,110 +575,163 @@
         const $ = id => document.getElementById(id);
         const fmt = n => '$' + Number(n || 0).toLocaleString('es-AR');
 
-        function normalizarStock(val) {
-            if (val === null || val === undefined || val === '') return null;
-            const n = Number(val);
-            return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : null;
-        }
-
-        function stockDe(clave) {
-            if (!clave || !stockPorClave.has(clave)) return null;
-            return stockPorClave.get(clave);
-        }
-
-        function reservadoEnCarrito(clave) {
-            let total = 0;
-            carrito.forEach(item => {
-                (item.consumos || []).forEach(c => {
-                    if (c.clave === clave) total += Number(c.cant || 0) * Number(item.cant || 0);
-                });
-            });
-            return total;
-        }
-
-        function disponibleDe(clave) {
-            const limite = stockDe(clave);
-            if (limite === null) return Infinity;
-            return Math.max(0, limite - reservadoEnCarrito(clave));
-        }
-
-        function mostrarAvisoStock(texto) {
-            const el = $('avisoStock');
-            if (!el) return;
-            el.textContent = texto;
-            el.hidden = false;
-            clearTimeout(mostrarAvisoStock._t);
-            mostrarAvisoStock._t = setTimeout(() => { el.hidden = true; }, 4500);
-        }
-
-        function validarConsumosDisponibles(consumos, multiplicador = 1, etiqueta = 'este ítem') {
-            for (const c of (consumos || [])) {
-                const limite = stockDe(c.clave);
-                if (limite === null) continue;
-                const requerido = Number(c.cant || 0) * multiplicador;
-                const disp = disponibleDe(c.clave);
-                if (limite <= 0 || requerido > disp) {
-                    return limite <= 0
-                        ? `No hay stock de ${etiqueta}.`
-                        : `Solo quedan ${disp} disponibles de ${etiqueta} (ya tenés reservado el máximo en el carrito).`;
-                }
-            }
-            return null;
-        }
-
         const SUPABASE_URL = 'https://inopyaiisruyqdlhibkt.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
             auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
         });
 
+        // === SISTEMA DE PUNTOS GLOBAL MT ===
+        const PUNTOS_SESION_KEY = 'mt_cliente_sesion';
+        let sesionPuntos = null;
+
+        function cargarSesionPuntos() {
+            try { sesionPuntos = JSON.parse(localStorage.getItem(PUNTOS_SESION_KEY) || 'null'); } catch (_) { sesionPuntos = null; }
+        }
+        function guardarSesionPuntos(s) {
+            sesionPuntos = s;
+            if (s) localStorage.setItem(PUNTOS_SESION_KEY, JSON.stringify(s));
+            else localStorage.removeItem(PUNTOS_SESION_KEY);
+            renderMTClubUI(sesionPuntos, codigo => {
+                $('codigoPromocional').value = codigo;
+                $('btnAplicarCodigo').click();
+                $('carrito').scrollIntoView({ behavior: 'smooth' });
+            });
+        }
+        function renderMTClubUI(sesion, onAplicarCodigo) {
+            const puntos = Math.max(0, Math.min(10, Number(sesion?.puntos || 0)));
+            const faltan = Math.max(0, 10 - puntos);
+            const logueado = !!sesion?.dni;
+            $('clubUsuario').textContent = logueado ? `${sesion.nombre} · DNI ${sesion.dni}` : 'Iniciá sesión con Nombre y DNI';
+            $('clubSub').textContent = logueado
+                ? (faltan === 0 ? '¡Tenés cupón listo para canjear!' : `Te ${faltan === 1 ? 'falta 1 compra diaria' : `faltan ${faltan} compras diarias`} para tu próximo código`)
+                : '1 punto por día en cualquier local MT · Cupón cada 10 puntos';
+            $('clubRatio').textContent = `${puntos} / 10 pts`;
+            $('clubFill').style.width = `${(puntos / 10) * 100}%`;
+            $('clubBtnLogin').hidden = logueado;
+            $('clubBtnSalir').hidden = !logueado;
+            if (sesion?.nombre && !$('clienteNombre').value.trim()) $('clienteNombre').value = sesion.nombre;
+
+            $('clubSellos').innerHTML = Array.from({ length: 10 }, (_, i) =>
+                `<span class="mt-club__sello ${i < puntos ? 'is-on' : ''}"></span>`
+            ).join('');
+
+            const codigosEl = $('clubCodigos');
+            const codigos = (sesion?.codigos || []).filter(c => !c.usado);
+            codigosEl.hidden = codigos.length === 0;
+            codigosEl.replaceChildren(...codigos.map(c => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mt-club__chip';
+                btn.textContent = `🎟 ${c.codigo} · -${c.valor_descuento}%`;
+                btn.addEventListener('click', () => {
+                    navigator.clipboard?.writeText(c.codigo).catch(() => {});
+                    onAplicarCodigo?.(c.codigo);
+                });
+                return btn;
+            }));
+        }
+        async function loginPuntosMT(nombre, dni) {
+            const { data, error } = await supabaseClient.rpc('login_cliente_mt', { p_nombre: nombre, p_dni: dni });
+            if (error || !data?.ok) return { ok: false, error: error?.message || data?.error || 'No se pudo iniciar sesión' };
+            guardarSesionPuntos({ nombre: data.nombre, dni: data.dni, puntos: data.puntos, codigos: data.codigos || [] });
+            return { ok: true };
+        }
+        async function registrarCompraPuntosMT(referencia) {
+            if (!sesionPuntos?.dni) return null;
+            const { data, error } = await supabaseClient.rpc('registrar_compra_puntos_mt', {
+                p_dni: sesionPuntos.dni, p_nombre: sesionPuntos.nombre, p_tienda: TIENDA, p_referencia: referencia
+            });
+            if (error || !data?.ok) return null;
+            await loginPuntosMT(sesionPuntos.nombre, sesionPuntos.dni);
+            return data;
+        }
+        async function canjearCodigoPuntosMT(codigo) {
+            if (!sesionPuntos?.dni) return null;
+            const { data, error } = await supabaseClient.rpc('canjear_codigo_puntos_mt', {
+                p_dni: sesionPuntos.dni, p_codigo: codigo, p_tienda: TIENDA
+            });
+            if (!error && data?.ok) await loginPuntosMT(sesionPuntos.nombre, sesionPuntos.dni);
+            return data;
+        }
+        function abrirModalPuntos() {
+            if (sesionPuntos) { $('puntosNombre').value = sesionPuntos.nombre || ''; $('puntosDni').value = sesionPuntos.dni || ''; }
+            $('estadoLoginPuntos').textContent = '';
+            $('modalPuntos').hidden = false;
+            $('puntosNombre').focus();
+        }
+        $('btnAbrirPuntos').addEventListener('click', abrirModalPuntos);
+        $('clubBtnLogin').addEventListener('click', abrirModalPuntos);
+        $('btnCerrarModalPuntos').addEventListener('click', () => { $('modalPuntos').hidden = true; });
+        $('clubBtnSalir').addEventListener('click', () => {
+            $('puntosNombre').value = '';
+            $('puntosDni').value = '';
+            codigoPromocionalAplicado = null;
+            guardarSesionPuntos(null);
+            renderCarrito();
+        });
+        $('formPuntos').addEventListener('submit', async e => {
+            e.preventDefault();
+            const res = await loginPuntosMT($('puntosNombre').value.trim(), $('puntosDni').value.trim());
+            if (!res.ok) { $('estadoLoginPuntos').textContent = res.error; $('estadoLoginPuntos').className = 'error'; return; }
+            $('estadoLoginPuntos').textContent = '¡Sesión iniciada!'; $('estadoLoginPuntos').className = 'ok';
+            setTimeout(() => { $('modalPuntos').hidden = true; }, 500);
+        });
+        cargarSesionPuntos();
+        guardarSesionPuntos(sesionPuntos);
+
+        // === TIENDA ===
+        function normalizarStock(val) {
+            if (val === null || val === undefined || val === '') return null;
+            const n = Number(val);
+            return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : null;
+        }
+        function stockDe(clave) { return (!clave || !stockPorClave.has(clave)) ? null : stockPorClave.get(clave); }
+        function reservadoEnCarrito(clave) {
+            let total = 0;
+            carrito.forEach(item => (item.consumos || []).forEach(c => { if (c.clave === clave) total += Number(c.cant || 0) * Number(item.cant || 0); }));
+            return total;
+        }
+        function disponibleDe(clave) { const limite = stockDe(clave); return limite === null ? Infinity : Math.max(0, limite - reservadoEnCarrito(clave)); }
+        function mostrarAvisoStock(texto) {
+            const el = $('avisoStock'); el.textContent = texto; el.hidden = false;
+            clearTimeout(mostrarAvisoStock._t); mostrarAvisoStock._t = setTimeout(() => { el.hidden = true; }, 4500);
+        }
+        function validarConsumosDisponibles(consumos, multiplicador = 1, etiqueta = 'este ítem') {
+            for (const c of (consumos || [])) {
+                const limite = stockDe(c.clave); if (limite === null) continue;
+                const req = Number(c.cant || 0) * multiplicador, disp = disponibleDe(c.clave);
+                if (limite <= 0 || req > disp) return limite <= 0 ? `No hay stock de ${etiqueta}.` : `Solo quedan ${disp} disponibles de ${etiqueta}.`;
+            }
+            return null;
+        }
         function crearFoto(p) {
-            const foto = document.createElement('div');
-            foto.className = 'foto';
+            const foto = document.createElement('div'); foto.className = 'foto';
             const ponerEmoji = () => { foto.textContent = p.emoji || '🍹'; };
             if (p.imagen) {
-                const img = document.createElement('img');
-                img.src = p.imagen;
-                img.alt = p.nombre;
-                img.addEventListener('error', () => { img.remove(); ponerEmoji(); });
-                foto.appendChild(img);
-            } else {
-                ponerEmoji();
-            }
+                const img = document.createElement('img'); img.src = p.imagen; img.alt = p.nombre;
+                img.addEventListener('error', () => { img.remove(); ponerEmoji(); }); foto.appendChild(img);
+            } else ponerEmoji();
             return foto;
         }
-
         function bloquearTienda(titulo, mensaje) {
-            $('contenidoTienda').hidden = true;
-            $('navTienda').hidden = true;
-            $('tituloBloqueo').textContent = titulo;
-            $('textoBloqueo').textContent = mensaje;
-            $('bloqueoTenant').hidden = false;
+            $('contenidoTienda').hidden = true; $('navTienda').hidden = true; $('mtClubSection').hidden = true;
+            $('tituloBloqueo').textContent = titulo; $('textoBloqueo').textContent = mensaje; $('bloqueoTenant').hidden = false;
         }
-
         async function verificarConfigTenant() {
             try {
                 const { data, error } = await supabaseClient.rpc('obtener_config_tienda', { p_identificador: TIENDA });
                 if (error || !Array.isArray(data) || !data[0]) return true;
                 const cfg = data[0];
-                if (cfg.nombre) {
-                    NOMBRE_NEGOCIO = cfg.nombre;
-                    $('tituloMarca').textContent = cfg.nombre.toUpperCase();
-                    $('pieMarca').textContent = cfg.nombre;
-                    document.title = cfg.nombre;
-                }
-                if (cfg.whatsapp_numero) {
-                    NUMERO_WHATSAPP = String(cfg.whatsapp_numero).replace(/\D/g, '') || NUMERO_WHATSAPP;
-                }
+                if (cfg.nombre) { NOMBRE_NEGOCIO = cfg.nombre; $('tituloMarca').textContent = cfg.nombre.toUpperCase(); $('pieMarca').textContent = cfg.nombre; document.title = cfg.nombre; }
+                if (cfg.whatsapp_numero) NUMERO_WHATSAPP = String(cfg.whatsapp_numero).replace(/\D/g, '') || NUMERO_WHATSAPP;
                 if (cfg.estado_suscripcion && !['prueba', 'activa'].includes(cfg.estado_suscripcion)) {
-                    bloquearTienda(NOMBRE_NEGOCIO, 'Esta tienda se encuentra temporalmente suspendida.');
-                    return false;
+                    bloquearTienda(NOMBRE_NEGOCIO, 'Esta tienda se encuentra temporalmente suspendida.'); return false;
                 }
             } catch (_) {}
             return true;
         }
 
-        // Slider
         const track = $('sliderTrack'), dotsBox = $('sliderDots'), elementosSlide = [], puntos = [];
         let actual = 0;
         portada.forEach((p, i) => {
@@ -608,15 +750,7 @@
         $('sliderNext').addEventListener('click', () => irA(actual + 1));
         irA(0);
 
-        // Armador
-        const estado = {
-            base: bases[0],
-            sabor: bases[0].sabores ? bases[0].sabores[0] : null,
-            cantidadesAcomp: extras.map(() => 0),
-            hielo: 'Con hielo',
-            cant: 1
-        };
-
+        const estado = { base: bases[0], sabor: bases[0].sabores ? bases[0].sabores[0] : null, cantidadesAcomp: extras.map(() => 0), hielo: 'Con hielo', cant: 1 };
         function opcion(name, texto, checked, onChange, derecha, clase, disabled = false) {
             const l = document.createElement('label'); l.className = clase;
             const i = document.createElement('input'); i.type = 'radio'; i.name = name; i.checked = checked; i.disabled = disabled;
@@ -630,47 +764,29 @@
             const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.disabled = disabled;
             b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b;
         }
-
         function renderBase() {
-            $('opBase').replaceChildren(...bases.map(b =>
-                opcion('base', b.nombre, b === estado.base, () => {
-                    estado.base = b;
-                    estado.sabor = Array.isArray(b.sabores) && b.sabores.length ? b.sabores[0] : null;
-                    estado.cantidadesAcomp = b.acomp.map(() => 0);
-                    estado.cant = 1;
-                    renderSabor(); renderAcomp(); renderHielo(); actualizar();
-                }, null, 'op-card')
-            ));
+            $('opBase').replaceChildren(...bases.map(b => opcion('base', b.nombre, b === estado.base, () => {
+                estado.base = b; estado.sabor = Array.isArray(b.sabores) && b.sabores.length ? b.sabores[0] : null;
+                estado.cantidadesAcomp = b.acomp.map(() => 0); estado.cant = 1;
+                renderSabor(); renderAcomp(); renderHielo(); actualizar();
+            }, null, 'op-card')));
         }
-
         function renderSabor() {
-            const b = estado.base;
-            const tieneSabores = Array.isArray(b.sabores) && b.sabores.length > 0;
+            const b = estado.base, tieneSabores = Array.isArray(b.sabores) && b.sabores.length > 0;
             $('pasoSabor').hidden = !tieneSabores;
             if (!tieneSabores) { estado.sabor = null; $('opSabor').replaceChildren(); return; }
             if (!b.sabores.includes(estado.sabor)) estado.sabor = b.sabores[0];
             $('marcaSabor').textContent = b.nombre;
-            $('opSabor').replaceChildren(...b.sabores.map(s =>
-                opcion('sabor', s, s === estado.sabor, () => { estado.sabor = s; actualizar(); }, null, 'op-card')
-            ));
+            $('opSabor').replaceChildren(...b.sabores.map(s => opcion('sabor', s, s === estado.sabor, () => { estado.sabor = s; actualizar(); }, null, 'op-card')));
         }
-
         function renderAcomp() {
             $('pasoAcomp').hidden = !!estado.base.sinAcomp;
-            const controles = estado.base.acomp.map((a, i) => {
-                const disp = disponibleDe(a.clavePrecio);
-                const sinStock = disp <= 0;
-                const fila = document.createElement('div');
-                fila.className = 'op-lista';
-                fila.style.cursor = 'default';
-                fila.style.justifyContent = 'space-between';
-                fila.style.flexWrap = 'wrap';
-                const info = document.createElement('div');
-                info.style.flex = '1'; info.style.minWidth = '160px';
+            $('opAcomp').replaceChildren(...estado.base.acomp.map((a, i) => {
+                const disp = disponibleDe(a.clavePrecio), sinStock = disp <= 0;
+                const fila = document.createElement('div'); fila.className = 'op-lista'; fila.style.cursor = 'default'; fila.style.justifyContent = 'space-between'; fila.style.flexWrap = 'wrap';
+                const info = document.createElement('div'); info.style.flex = '1'; info.style.minWidth = '160px';
                 const nombre = document.createElement('strong'); nombre.textContent = a.nombre;
-                const precio = document.createElement('div');
-                precio.className = 'derecha';
-                precio.textContent = `${fmt(a.precio)} c/u · ${sinStock ? 'Sin stock' : (Number.isFinite(disp) ? `${disp} disp.` : 'Disponible')}`;
+                const precio = document.createElement('div'); precio.className = 'derecha'; precio.textContent = `${fmt(a.precio)} c/u · ${sinStock ? 'Sin stock' : (Number.isFinite(disp) ? `${disp} disp.` : 'Disponible')}`;
                 info.append(nombre, precio);
                 const selector = document.createElement('div'); selector.className = 'stepper chico';
                 const menos = botonCant('−', 'Quitar', () => { if (estado.cantidadesAcomp[i] > 0) { estado.cantidadesAcomp[i]--; actualizar(); renderAcomp(); } }, estado.cantidadesAcomp[i] <= 0);
@@ -682,13 +798,10 @@
                 selector.append(menos, cantidad, mas);
                 fila.append(info, selector);
                 return fila;
-            });
-            $('opAcomp').replaceChildren(...controles);
+            }));
         }
-
         function renderHielo() {
-            const dispHielo = disponibleDe('hielo');
-            const sinHieloStock = dispHielo <= 0;
+            const dispHielo = disponibleDe('hielo'), sinHieloStock = dispHielo <= 0;
             if (sinHieloStock && estado.hielo === 'Con hielo') estado.hielo = 'Sin hielo';
             $('opHielo').replaceChildren(...['Con hielo', 'Sin hielo'].map(h => {
                 const esConHielo = h === 'Con hielo';
@@ -696,30 +809,19 @@
                 return opcion('hielo', h, h === estado.hielo, () => { estado.hielo = h; actualizar(); }, der, 'op-lista', esConHielo && sinHieloStock);
             }));
         }
-
         function consumosArmador() {
             const arr = [];
-            estado.base.acomp.forEach((a, i) => {
-                if (estado.cantidadesAcomp[i] > 0) arr.push({ clave: a.clavePrecio, cant: estado.cantidadesAcomp[i] });
-            });
+            estado.base.acomp.forEach((a, i) => { if (estado.cantidadesAcomp[i] > 0) arr.push({ clave: a.clavePrecio, cant: estado.cantidadesAcomp[i] }); });
             if (estado.hielo === 'Con hielo' && stockDe('hielo') !== null) arr.push({ clave: 'hielo', cant: 1 });
             if (estado.base.vaso && stockDe('vaso') !== null) arr.push({ clave: 'vaso', cant: 1 });
             return arr;
         }
-
         function maxCombosDisponibles() {
-            const arr = consumosArmador();
-            if (!arr.length) return 20;
+            const arr = consumosArmador(); if (!arr.length) return 20;
             let minCombos = 20;
-            arr.forEach(c => {
-                const disp = disponibleDe(c.clave);
-                if (Number.isFinite(disp)) {
-                    minCombos = Math.min(minCombos, Math.floor(disp / c.cant));
-                }
-            });
+            arr.forEach(c => { const disp = disponibleDe(c.clave); if (Number.isFinite(disp)) minCombos = Math.min(minCombos, Math.floor(disp / c.cant)); });
             return Math.max(0, minCombos);
         }
-
         function nombrePedido() {
             const b = estado.base;
             const acomp = b.acomp.map((a, i) => ({ ...a, cantidad: estado.cantidadesAcomp[i] })).filter(a => a.cantidad > 0).map(a => a.cantidad + 'x ' + a.nombre);
@@ -728,7 +830,6 @@
             if (acomp.length > 0) nombre += ' + ' + acomp.join(' + ');
             return nombre + ' (' + estado.hielo.toLowerCase() + ')';
         }
-
         function precioPedido() {
             const b = estado.base;
             let total = (b.precioBase || 0) * estado.cant;
@@ -737,7 +838,6 @@
             if (b.vaso) total += precioVaso * estado.cant;
             return total;
         }
-
         function actualizar() {
             const maxCombos = maxCombosDisponibles();
             if (maxCombos > 0 && estado.cant > maxCombos) estado.cant = maxCombos;
@@ -745,39 +845,23 @@
             $('cantidad').textContent = maxCombos === 0 ? 0 : estado.cant;
             $('cantMenos').disabled = estado.cant <= 1 || maxCombos === 0;
             $('cantMas').disabled = maxCombos === 0 || estado.cant >= maxCombos;
-            $('resumenDetalle').textContent = maxCombos === 0
-                ? 'Sin stock suficiente para armar este combo con las opciones elegidas.'
-                : `${nombrePedido()} · ${estado.cant} ${estado.cant === 1 ? 'combo' : 'combos'}`;
+            $('resumenDetalle').textContent = maxCombos === 0 ? 'Sin stock suficiente para armar este combo.' : `${nombrePedido()} · ${estado.cant} ${estado.cant === 1 ? 'combo' : 'combos'}`;
             $('resumenTotal').textContent = fmt(precioPedido());
             $('btnAgregarPedido').disabled = maxCombos === 0;
         }
-
         $('cantMenos').addEventListener('click', () => { if (estado.cant > 1) { estado.cant--; actualizar(); } });
         $('cantMas').addEventListener('click', () => { if (estado.cant < maxCombosDisponibles()) { estado.cant++; actualizar(); } });
         $('btnAgregarPedido').addEventListener('click', e => {
-            const consumos = consumosArmador();
-            const errorStock = validarConsumosDisponibles(consumos, estado.cant, nombrePedido());
-            if (errorStock) {
-                mostrarAvisoStock(errorStock);
-                actualizar();
-                return;
-            }
+            const consumos = consumosArmador(), err = validarConsumosDisponibles(consumos, estado.cant, nombrePedido());
+            if (err) { mostrarAvisoStock(err); actualizar(); return; }
             $('avisoStock').hidden = true;
-            agregarAlCarrito(
-                (estado.cant === 1 ? '1 combo: ' : estado.cant + ' combos: ') + nombrePedido(),
-                precioPedido(),
-                estado.cant,
-                consumos
-            );
-            const btn = e.currentTarget;
-            btn.textContent = '¡Agregado al carrito!';
+            agregarAlCarrito((estado.cant === 1 ? '1 combo: ' : estado.cant + ' combos: ') + nombrePedido(), precioPedido(), estado.cant, consumos);
+            const btn = e.currentTarget; btn.textContent = '¡Agregado al carrito!';
             setTimeout(() => { btn.textContent = 'Agregar pedido al carrito'; }, 1400);
         });
         $('vasoFoto').appendChild(crearFoto({ imagen: imagenVaso, emoji: '🥤', nombre: 'Vaso descartable de 1 litro' }));
 
-        // Productos
         const grilla = $('grillaProductos'), buscador = $('buscadorProductos'), limpiarBusqueda = $('limpiarBusqueda'), sinResultados = $('sinResultados');
-
         function badgeStock(clave) {
             const st = stockDe(clave);
             if (st === null) return '<span class="badge">Disponible</span>';
@@ -785,15 +869,9 @@
             if (st <= 5) return `<span class="badge">Últimas ${st} u.</span>`;
             return `<span class="badge">${st} u.</span>`;
         }
-
         function crearCard(p) {
-            const stockReal = stockDe(p.clavePrecio);
-            const disp = disponibleDe(p.clavePrecio);
-            const sinStockTotal = stockReal !== null && stockReal <= 0;
-            const sinMas = disp <= 0;
-
-            const card = document.createElement('div');
-            card.className = 'card' + (sinStockTotal ? ' sin-stock' : '');
+            const stockReal = stockDe(p.clavePrecio), disp = disponibleDe(p.clavePrecio), sinStockTotal = stockReal !== null && stockReal <= 0, sinMas = disp <= 0;
+            const card = document.createElement('div'); card.className = 'card' + (sinStockTotal ? ' sin-stock' : '');
             card.appendChild(crearFoto(p));
             const top = document.createElement('div'); top.innerHTML = badgeStock(p.clavePrecio);
             const h = document.createElement('h3'); h.textContent = p.nombre;
@@ -803,65 +881,36 @@
             const fila = document.createElement('div'); fila.className = 'cant-fila';
             const sel = document.createElement('div'); sel.className = 'stepper chico';
             const out = document.createElement('output'); out.textContent = cant;
-
-            const refrescarBotonesCard = () => {
+            const refrescar = () => {
                 const dispAhora = disponibleDe(p.clavePrecio);
                 if (cant > dispAhora) cant = dispAhora;
                 out.textContent = cant;
-                menos.disabled = dispAhora <= 0 || cant <= 1;
-                mas.disabled = dispAhora <= 0 || cant >= dispAhora;
+                menos.disabled = dispAhora <= 0 || cant <= 1; mas.disabled = dispAhora <= 0 || cant >= dispAhora;
                 b.disabled = dispAhora <= 0 || cant <= 0;
-                b.textContent = sinStockTotal
-                    ? 'Sin stock'
-                    : (dispAhora <= 0 ? 'Máximo en carrito' : 'Agregar al carrito');
+                b.textContent = sinStockTotal ? 'Sin stock' : (dispAhora <= 0 ? 'Máximo en carrito' : 'Agregar al carrito');
             };
-
-            const menos = botonCant('−', 'Menos', () => { if (cant > 1) { cant--; refrescarBotonesCard(); } }, true);
-            const mas = botonCant('+', 'Más', () => {
-                const dispAhora = disponibleDe(p.clavePrecio);
-                if (cant < dispAhora) { cant++; refrescarBotonesCard(); }
-            }, true);
+            const menos = botonCant('−', 'Menos', () => { if (cant > 1) { cant--; refrescar(); } }, true);
+            const mas = botonCant('+', 'Más', () => { const dispAhora = disponibleDe(p.clavePrecio); if (cant < dispAhora) { cant++; refrescar(); } }, true);
             const b = document.createElement('button'); b.type = 'button'; b.className = 'agregar';
             b.addEventListener('click', () => {
-                const dispAhora = disponibleDe(p.clavePrecio);
-                const stockActual = stockDe(p.clavePrecio);
-                if (stockActual !== null && stockActual <= 0) {
-                    mostrarAvisoStock(`No hay stock de "${p.nombre}".`);
-                    refrescarBotonesCard();
-                    return;
-                }
-                if (cant <= 0 || cant > dispAhora) {
-                    mostrarAvisoStock(
-                        dispAhora <= 0
-                            ? `Alcanzaste el stock máximo de "${p.nombre}" en el carrito.`
-                            : `Solo quedan ${dispAhora} unidades de "${p.nombre}".`
-                    );
-                    refrescarBotonesCard();
-                    return;
-                }
+                const dispAhora = disponibleDe(p.clavePrecio), stockActual = stockDe(p.clavePrecio);
+                if (stockActual !== null && stockActual <= 0) { mostrarAvisoStock(`No hay stock de "${p.nombre}".`); refrescar(); return; }
+                if (cant <= 0 || cant > dispAhora) { mostrarAvisoStock(`Stock insuficiente de "${p.nombre}".`); refrescar(); return; }
                 $('avisoStock').hidden = true;
                 agregarAlCarrito(p.nombre, p.precio, cant, [{ clave: p.clavePrecio, cant: 1 }]);
             });
-            refrescarBotonesCard();
-            sel.append(menos, out, mas);
-            fila.append('Cantidad', sel);
-            card.append(top, h, d, pr, fila, b);
-            return card;
+            refrescar(); sel.append(menos, out, mas); fila.append('Cantidad', sel);
+            card.append(top, h, d, pr, fila, b); return card;
         }
-
-        function normalizarTexto(texto) { return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+        function normalizarTexto(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
         function buscarProductos() {
-            const q = normalizarTexto(buscador.value.trim());
-            let encontrados = 0;
+            const q = normalizarTexto(buscador.value.trim()); let encontrados = 0;
             Array.from(grilla.children).forEach((card, i) => {
-                const p = productos[i];
-                if (!p) return;
+                const p = productos[i]; if (!p) return;
                 const ok = normalizarTexto(p.nombre).includes(q) || normalizarTexto(p.detalle).includes(q);
-                card.hidden = !ok;
-                if (ok) encontrados++;
+                card.hidden = !ok; if (ok) encontrados++;
             });
-            sinResultados.hidden = encontrados > 0;
-            limpiarBusqueda.hidden = buscador.value.length === 0;
+            sinResultados.hidden = encontrados > 0; limpiarBusqueda.hidden = buscador.value.length === 0;
         }
         buscador.addEventListener('input', buscarProductos);
         limpiarBusqueda.addEventListener('click', () => { buscador.value = ''; buscarProductos(); buscador.focus(); });
@@ -872,30 +921,15 @@
             (consumos || []).forEach(c => {
                 const st = stockDe(c.clave);
                 if (st !== null && Number(c.cant || 0) > 0) {
-                    const disp = disponibleDe(c.clave);
-                    const maxUnidades = Math.floor(disp / Number(c.cant));
-                    if (cantPermitida > maxUnidades) {
-                        mostrarAvisoStock(
-                            maxUnidades <= 0
-                                ? `No hay más stock disponible de "${nombre}".`
-                                : `Solo se agregaron ${maxUnidades} de "${nombre}" por límite de stock.`
-                        );
-                        cantPermitida = maxUnidades;
-                    }
+                    const maxUnidades = Math.floor(disponibleDe(c.clave) / Number(c.cant));
+                    if (cantPermitida > maxUnidades) cantPermitida = maxUnidades;
                 }
             });
-            if (cantPermitida <= 0) {
-                sincronizarStockUI();
-                return;
-            }
+            if (cantPermitida <= 0) { sincronizarStockUI(); return; }
             const ex = carrito.find(x => x.nombre === nombre && x.precio === precio);
-            if (ex) ex.cant = Math.min(99, ex.cant + cantPermitida);
-            else carrito.push({ nombre, precio, cant: cantPermitida, consumos });
-            envioActual = null;
-            renderCarrito();
-            sincronizarStockUI();
+            if (ex) ex.cant = Math.min(99, ex.cant + cantPermitida); else carrito.push({ nombre, precio, cant: cantPermitida, consumos });
+            envioActual = null; renderCarrito(); sincronizarStockUI();
         }
-
         function totalBrutoCarrito() { return carrito.reduce((t, x) => t + x.precio * x.cant, 0); }
         function calcularDescuentoPromocional(subtotal) {
             if (!codigoPromocionalAplicado) return 0;
@@ -904,7 +938,6 @@
                 : Number(codigoPromocionalAplicado.valor_descuento);
             return Math.max(0, Math.min(subtotal, Math.round(desc)));
         }
-
         function maxCantItemCarrito(item) {
             let max = 99;
             (item.consumos || []).forEach(c => {
@@ -916,40 +949,10 @@
             });
             return Math.max(item.cant, max);
         }
-
-        function sincronizarStockUI() {
-            renderAcomp();
-            renderHielo();
-            actualizar();
-            grilla.replaceChildren(...productos.map(crearCard));
-            buscarProductos();
-        }
-
+        function sincronizarStockUI() { renderAcomp(); renderHielo(); actualizar(); grilla.replaceChildren(...productos.map(crearCard)); buscarProductos(); }
         function renderCarrito() {
-            let ajustado = false;
-            carrito.forEach(item => {
-                const maxItem = maxCantItemCarrito(item);
-                if (maxItem <= 0) {
-                    item.cant = 0;
-                    ajustado = true;
-                } else if (item.cant > maxItem) {
-                    item.cant = maxItem;
-                    ajustado = true;
-                }
-            });
-            for (let i = carrito.length - 1; i >= 0; i--) {
-                if (carrito[i].cant <= 0) carrito.splice(i, 1);
-            }
-            if (ajustado) {
-                $('estadoPedido').textContent = 'Se ajustó la cantidad de algún ítem al stock disponible.';
-                $('estadoPedido').className = 'error';
-            }
-
             const lista = $('carritoLista'); lista.innerHTML = '';
-            if (!carrito.length) {
-                const li = document.createElement('li'); li.className = 'vacio'; li.textContent = 'Tu carrito está vacío.';
-                lista.appendChild(li);
-            }
+            if (!carrito.length) { const li = document.createElement('li'); li.textContent = 'Tu carrito está vacío.'; lista.appendChild(li); }
             carrito.forEach((item, i) => {
                 const li = document.createElement('li');
                 const info = document.createElement('div'); info.className = 'item-info';
@@ -967,34 +970,29 @@
                 btn.addEventListener('click', () => { carrito.splice(i, 1); envioActual = null; renderCarrito(); sincronizarStockUI(); });
                 li.append(info, sel, sub, btn); lista.appendChild(li);
             });
-            const subtotal = totalBrutoCarrito();
-            const descuento = calcularDescuentoPromocional(subtotal);
-            $('subtotalCarrito').textContent = fmt(subtotal);
-            $('descuentoCarrito').textContent = '-' + fmt(descuento);
-            $('filaDescuentoPromocional').hidden = descuento <= 0;
-            $('totalCarrito').textContent = fmt(subtotal - descuento);
-            $('contadorCarrito').textContent = carrito.reduce((t, x) => t + x.cant, 0);
-            $('btnWhatsapp').disabled = carrito.length === 0;
+            const subtotal = totalBrutoCarrito(), descuento = calcularDescuentoPromocional(subtotal);
+            $('subtotalCarrito').textContent = fmt(subtotal); $('descuentoCarrito').textContent = '-' + fmt(descuento);
+            $('filaDescuentoPromocional').hidden = descuento <= 0; $('totalCarrito').textContent = fmt(subtotal - descuento);
+            $('contadorCarrito').textContent = carrito.reduce((t, x) => t + x.cant, 0); $('btnWhatsapp').disabled = carrito.length === 0;
         }
 
         $('btnAplicarCodigo').addEventListener('click', async () => {
             if (codigoPromocionalAplicado) {
                 codigoPromocionalAplicado = null; $('codigoPromocional').value = '';
-                $('btnAplicarCodigo').textContent = 'Aplicar'; $('estadoCodigoPromocional').textContent = 'Código promocional quitado.';
-                renderCarrito(); return;
+                $('btnAplicarCodigo').textContent = 'Aplicar'; $('estadoCodigoPromocional').textContent = 'Código quitado.'; renderCarrito(); return;
             }
             const codigo = $('codigoPromocional').value.trim().toUpperCase();
             if (!codigo || !carrito.length) return;
-            const { data, error } = await supabaseClient.rpc('validar_codigo_tienda', { p_tienda: TIENDA, p_codigo: codigo, p_importe: totalBrutoCarrito() });
-            if (error || !data?.valido) {
-                $('estadoCodigoPromocional').textContent = data?.mensaje || 'El código no es válido.';
-                $('estadoCodigoPromocional').className = 'error'; return;
+            const codPuntos = (sesionPuntos?.codigos || []).find(c => c.codigo === codigo && !c.usado);
+            if (codPuntos) {
+                codigoPromocionalAplicado = { codigo: codPuntos.codigo, tipo_descuento: codPuntos.tipo_descuento, valor_descuento: codPuntos.valor_descuento, esPuntosMT: true, titulo: 'Código Club MT' };
+                $('btnAplicarCodigo').textContent = 'Quitar'; $('estadoCodigoPromocional').textContent = `¡Código de puntos aplicado! -${codPuntos.valor_descuento}%`;
+                $('estadoCodigoPromocional').className = 'ok'; renderCarrito(); return;
             }
-            codigoPromocionalAplicado = data;
-            $('btnAplicarCodigo').textContent = 'Quitar';
-            $('estadoCodigoPromocional').textContent = '¡Código aplicado! ' + data.titulo;
-            $('estadoCodigoPromocional').className = 'ok';
-            renderCarrito();
+            const { data, error } = await supabaseClient.rpc('validar_codigo_tienda', { p_tienda: TIENDA, p_codigo: codigo, p_importe: totalBrutoCarrito() });
+            if (error || !data?.valido) { $('estadoCodigoPromocional').textContent = data?.mensaje || 'El código no es válido.'; $('estadoCodigoPromocional').className = 'error'; return; }
+            codigoPromocionalAplicado = data; $('btnAplicarCodigo').textContent = 'Quitar';
+            $('estadoCodigoPromocional').textContent = '¡Código aplicado! ' + data.titulo; $('estadoCodigoPromocional').className = 'ok'; renderCarrito();
         });
 
         $('btnWhatsapp').addEventListener('click', async () => {
@@ -1005,20 +1003,22 @@
             const nota = $('clienteNota').value.trim();
             if (!nombre || telefono.length < 8 || !direccion) {
                 $('estadoPedido').textContent = 'Completá nombre, teléfono y dirección.';
-                $('estadoPedido').className = 'error'; return;
+                $('estadoPedido').className = 'error';
+                return;
             }
 
             await iniciarCatalogo(true);
+
             const consumoTotal = new Map();
-            carrito.forEach(item => {
-                (item.consumos || []).forEach(c => {
-                    consumoTotal.set(c.clave, (consumoTotal.get(c.clave) || 0) + c.cant * item.cant);
-                });
-            });
+            carrito.forEach(item =>
+                (item.consumos || []).forEach(c =>
+                    consumoTotal.set(c.clave, (consumoTotal.get(c.clave) || 0) + c.cant * item.cant)
+                )
+            );
             for (const [clave, cant] of consumoTotal.entries()) {
                 const st = stockDe(clave);
                 if (st !== null && st < cant) {
-                    $('estadoPedido').textContent = `Stock insuficiente para "${clave}" (disponibles: ${st}).`;
+                    $('estadoPedido').textContent = `Stock insuficiente para "${clave}".`;
                     $('estadoPedido').className = 'error';
                     return;
                 }
@@ -1027,56 +1027,91 @@
             const subtotal = totalBrutoCarrito();
             const descuento = calcularDescuentoPromocional(subtotal);
             const totalFinal = subtotal - descuento;
-            const detalle = carrito.map(i => ({ nombre: i.nombre, precio: i.precio, cantidad: i.cant, subtotal: i.precio * i.cant }));
+            const detalle = carrito.map(i => ({
+                clave: i.consumos?.[0]?.clave || '',
+                nombre: i.nombre,
+                precio: i.precio,
+                cantidad: i.cant,
+                subtotal: i.precio * i.cant
+            }));
+
             const firma = JSON.stringify([carrito, nombre, telefono, direccion, nota, codigoPromocionalAplicado?.codigo || null]);
+            let codigoPedido = envioActual?.codigo || null;
+            let totalRegistrado = envioActual?.totalFinal ?? totalFinal;
 
             if (!envioActual || envioActual.firma !== firma) {
                 const { data, error } = await supabaseClient.rpc('crear_pedido_tienda', {
-                    p_tienda: TIENDA, p_nombre: nombre, p_telefono: telefono, p_direccion: direccion,
-                    p_aclaraciones: nota, p_detalle: detalle, p_importe_original: subtotal,
+                    p_tienda: TIENDA,
+                    p_nombre: nombre,
+                    p_telefono: telefono,
+                    p_direccion: direccion,
+                    p_aclaraciones: nota,
+                    p_detalle: detalle,
+                    p_importe_original: subtotal,
                     p_tipo_compra: carrito.some(i => /^\d+\s+combos?:/i.test(i.nombre)) ? 'combo' : 'bebida',
                     p_codigo_promocional: codigoPromocionalAplicado?.codigo || null
                 });
                 if (error || !data?.id) {
                     $('estadoPedido').textContent = 'No se pudo registrar el pedido.';
-                    $('estadoPedido').className = 'error'; return;
+                    $('estadoPedido').className = 'error';
+                    return;
+                }
+                codigoPedido = data.codigo;
+                totalRegistrado = Number(data.total || totalFinal);
+
+                if (codigoPromocionalAplicado?.esPuntosMT) {
+                    await canjearCodigoPuntosMT(codigoPromocionalAplicado.codigo);
                 }
 
-                const itemsDescuento = Array.from(consumoTotal.entries()).map(([clave, cant]) => ({ clave, cant }));
-                if (itemsDescuento.length) {
-                    const { error: errStock } = await supabaseClient.rpc('descontar_stock_pedido_tienda', {
-                        p_tienda: TIENDA,
-                        p_items: itemsDescuento
-                    });
-                    if (errStock) {
-                        $('estadoPedido').textContent = errStock.message || 'No hay stock suficiente para completar el pedido.';
-                        $('estadoPedido').className = 'error';
-                        await iniciarCatalogo(true);
-                        return;
-                    }
-                }
-
-                envioActual = { firma, codigo: data.codigo, descuento: Number(data.descuento || 0), totalFinal: Number(data.total || totalFinal), subtotal };
+                envioActual = {
+                    firma,
+                    codigo: codigoPedido,
+                    descuento: Number(data.descuento || 0),
+                    totalFinal: totalRegistrado,
+                    subtotal
+                };
             }
 
+            const resPuntos = await registrarCompraPuntosMT(envioActual.codigo);
+            const extraPuntos = resPuntos?.sumo_punto_hoy
+                ? `\n\n⭐ +1 punto Club MT (${resPuntos.puntos_actuales}/10 pts)` + (resPuntos.codigos_generados?.length ? `\n🎁 Nuevo código: ${resPuntos.codigos_generados.join(', ')}` : '')
+                : '';
             const lineas = carrito.map(x => `• ${x.cant}x ${x.nombre} — ${fmt(x.precio * x.cant)}`);
-            const msg = `*Nuevo pedido - ${NOMBRE_NEGOCIO}*\n\n*Código: ${envioActual.codigo}*\nNombre: ${nombre}\nTeléfono: ${telefono}\nEntrega: ${direccion}\n\n${lineas.join('\n')}\n\n*Total: ${fmt(envioActual.totalFinal)}*`;
+            const notaLinea = nota ? `\nAclaraciones: ${nota}` : '';
+            const msg = `*Nuevo pedido - ${NOMBRE_NEGOCIO}*\n\n*Código: ${envioActual.codigo}*\nNombre: ${nombre}\nTeléfono: ${telefono}\nEntrega: ${direccion}${notaLinea}\n\n${lineas.join('\n')}\n\n*Total: ${fmt(envioActual.totalFinal)}*${extraPuntos}`;
 
-            try {
-                await supabaseClient.rpc('registrar_pedido_whatsapp', {
-                    p_tienda_identificador: TIENDA,
-                    p_items: carrito.map(i => ({ id: i.nombre, nombre: i.nombre, talle: null, cant: i.cant, precio: i.precio, subtotal: i.precio * i.cant })),
-                    p_total: envioActual.totalFinal,
-                    p_mensaje_whatsapp: msg
+            const itemsNormalizados = carrito.flatMap(x => {
+                const consumos = Array.isArray(x.consumos) && x.consumos.length ? x.consumos : [{ clave: '', cant: 1 }];
+                return consumos.map(c => ({
+                    clave: c.clave || '',
+                    nombre: x.nombre,
+                    cant: Number(c.cant || 1) * Number(x.cant || 1),
+                    precio: Number(x.precio || 0)
+                }));
+            });
+
+            const { error: errPedidoWa } = await supabaseClient
+                .from('pedidos_whatsapp')
+                .insert({
+                    tienda_id: TIENDA_UUID,
+                    tienda_identificador: TIENDA_IDENTIFICADOR,
+                    items: itemsNormalizados,
+                    total: envioActual.totalFinal,
+                    mensaje_whatsapp: msg,
+                    estado: 'pendiente'
                 });
-            } catch (_) {}
+
+            if (errPedidoWa) {
+                console.error('Error registrando en pedidos_whatsapp:', errPedidoWa);
+                $('estadoPedido').textContent = `No se pudo registrar el pedido en el panel: ${errPedidoWa.message}`;
+                $('estadoPedido').className = 'error';
+                return;
+            }
 
             window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-            carrito.length = 0; envioActual = null; codigoPromocionalAplicado = null;
-            renderCarrito();
-            await iniciarCatalogo(true);
-            $('estadoPedido').textContent = 'Pedido enviado y stock actualizado.';
-            $('estadoPedido').className = 'ok';
+            carrito.length = 0; envioActual = null; codigoPromocionalAplicado = null; $('codigoPromocional').value = ''; $('btnAplicarCodigo').textContent = 'Aplicar';
+            renderCarrito(); await iniciarCatalogo(true);
+            $('estadoPedido').textContent = resPuntos?.sumo_punto_hoy ? 'Pedido enviado. ¡Sumaste 1 punto Club MT!' : 'Pedido enviado.'; $('estadoPedido').className = 'ok';
         });
 
         $('btnVaciar').addEventListener('click', () => { carrito.length = 0; envioActual = null; codigoPromocionalAplicado = null; renderCarrito(); iniciarCatalogo(true); });
@@ -1087,16 +1122,11 @@
             const sabores = desc.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
             return sabores.length ? sabores : null;
         }
-
         async function iniciarCatalogo(soloRefrescar = false) {
-            if (!soloRefrescar) {
-                const activa = await verificarConfigTenant();
-                if (!activa) return;
-            }
+            if (!soloRefrescar && !(await verificarConfigTenant())) return;
             try {
                 const { data, error } = await supabaseClient.rpc('obtener_catalogo', { p_tienda: TIENDA });
                 if (error || !Array.isArray(data)) throw error || new Error('Sin catálogo');
-
                 const catalogoMap = new Map(data.map(item => [item.clave, item]));
                 stockPorClave = new Map(data.map(item => [item.clave, normalizarStock(item.stock)]));
                 const precios = new Map(data.map(item => [item.clave, Number(item.precio)]));
@@ -1111,38 +1141,24 @@
                 });
 
                 const itemVaso = catalogoMap.get('vaso');
-                precioHielo = obtenerPrecio('hielo') || 500;
-                precioVaso = obtenerPrecio('vaso') || 500;
+                precioHielo = obtenerPrecio('hielo') || 500; precioVaso = obtenerPrecio('vaso') || 500;
                 $('precioVaso').textContent = fmt(precioVaso);
                 if (itemVaso?.nombre) $('nombreVaso').textContent = itemVaso.nombre;
                 $('vasoFoto').replaceChildren(crearFoto({ imagen: itemVaso?.imagen_url || imagenVaso, emoji: '🥤', nombre: itemVaso?.nombre || 'Vaso descartable de 1 litro' }));
 
                 const cfgMap = new Map(configuracionProductos.map(p => [p.clavePrecio, p]));
-                productos = data
-                    .filter(i => String(i.categoria || '').toLowerCase() === 'producto')
-                    .map(item => {
-                        const c = cfgMap.get(item.clave);
-                        return {
-                            emoji: c?.emoji || '🍹',
-                            nombre: c?.nombre || item.nombre,
-                            detalle: item.descripcion || c?.detalle || '',
-                            precio: Number(item.precio),
-                            clavePrecio: item.clave,
-                            imagen: item.imagen_url || c?.imagen || ''
-                        };
-                    });
+                productos = data.filter(i => String(i.categoria || '').toLowerCase() === 'producto').map(item => {
+                    const c = cfgMap.get(item.clave);
+                    return { emoji: c?.emoji || '🍹', nombre: c?.nombre || item.nombre, detalle: item.descripcion || c?.detalle || '', precio: Number(item.precio), clavePrecio: item.clave, imagen: item.imagen_url || c?.imagen || '' };
+                });
 
                 estado.cantidadesAcomp = estado.base.acomp.map(() => 0);
                 renderBase(); renderSabor(); renderAcomp(); renderHielo(); actualizar();
-                grilla.replaceChildren(...productos.map(crearCard));
-                buscarProductos();
-                $('btnAgregarPedido').disabled = false;
-            } catch (e) {
-                $('resumenDetalle').textContent = 'No se pudieron cargar los precios.';
-                grilla.textContent = 'No se pudieron cargar los productos.';
+                grilla.replaceChildren(...productos.map(crearCard)); buscarProductos(); $('btnAgregarPedido').disabled = false;
+            } catch (_) {
+                $('resumenDetalle').textContent = 'No se pudieron cargar los precios.'; grilla.textContent = 'No se pudieron cargar los productos.';
             }
         }
-
         iniciarCatalogo();
     </script>
 </body>
