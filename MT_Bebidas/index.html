@@ -1141,7 +1141,10 @@
                 });
 
                 const itemVaso = catalogoMap.get('vaso');
-                precioHielo = obtenerPrecio('hielo') || 500; precioVaso = obtenerPrecio('vaso') || 500;
+                const pHielo = obtenerPrecio('hielo');
+                const pVaso = obtenerPrecio('vaso');
+                precioHielo = Number.isFinite(pHielo) ? pHielo : 500;
+                precioVaso = Number.isFinite(pVaso) ? pVaso : 500;
                 $('precioVaso').textContent = fmt(precioVaso);
                 if (itemVaso?.nombre) $('nombreVaso').textContent = itemVaso.nombre;
                 $('vasoFoto').replaceChildren(crearFoto({ imagen: itemVaso?.imagen_url || imagenVaso, emoji: '🥤', nombre: itemVaso?.nombre || 'Vaso descartable de 1 litro' }));
