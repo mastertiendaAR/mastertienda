@@ -1001,7 +1001,7 @@
             const { data: cuponMT, error: errCuponMT } = await supabaseClient.rpc('validar_cupon_mt', {
                 p_codigo: codigo,
                 p_dni: sesionPuntos?.dni || null,
-                p_tienda: TIENDA
+                p_tienda: null
             });
             if (!errCuponMT && cuponMT?.valido) {
                 codigoPromocionalAplicado = {
@@ -1050,6 +1050,50 @@
                 }
             }
 
+            let codigoTexto = $('codigoPromocional').value.trim().toUpperCase();
+            if (!codigoPromocionalAplicado && codigoTexto) {
+                const codPuntos = (sesionPuntos?.codigos || []).find(c => c.codigo === codigoTexto && !c.usado);
+                if (codPuntos) {
+                    codigoPromocionalAplicado = {
+                        codigo: codPuntos.codigo,
+                        tipo_descuento: codPuntos.tipo_descuento,
+                        valor_descuento: codPuntos.valor_descuento,
+                        esPuntosMT: true,
+                        titulo: 'Código Club MT'
+                    };
+                } else {
+                    const { data: dataTienda } = await supabaseClient.rpc('validar_codigo_tienda', {
+                        p_tienda: TIENDA,
+                        p_codigo: codigoTexto,
+                        p_importe: totalBrutoCarrito()
+                    });
+                    if (dataTienda?.valido) {
+                        codigoPromocionalAplicado = dataTienda;
+                    } else {
+                        const { data: cuponMT } = await supabaseClient.rpc('validar_cupon_mt', {
+                            p_codigo: codigoTexto,
+                            p_dni: sesionPuntos?.dni || null,
+                            p_tienda: null
+                        });
+                        if (cuponMT?.valido) {
+                            codigoPromocionalAplicado = {
+                                codigo: cuponMT.codigo || codigoTexto,
+                                tipo_descuento: cuponMT.tipo_descuento || 'porcentaje',
+                                valor_descuento: Number(cuponMT.valor_descuento || 0),
+                                esPuntosMT: true,
+                                titulo: cuponMT.titulo || 'Cupón MT Club'
+                            };
+                        }
+                    }
+                }
+                if (codigoPromocionalAplicado) {
+                    $('btnAplicarCodigo').textContent = 'Quitar';
+                    $('estadoCodigoPromocional').textContent = '¡Código aplicado al enviar! ' + (codigoPromocionalAplicado.titulo || codigoPromocionalAplicado.codigo);
+                    $('estadoCodigoPromocional').className = 'ok';
+                    renderCarrito();
+                }
+            }
+
             const subtotal = totalBrutoCarrito();
             const descuento = calcularDescuentoPromocional(subtotal);
             const totalFinal = subtotal - descuento;
@@ -1066,6 +1110,9 @@
             let totalRegistrado = envioActual?.totalFinal ?? totalFinal;
 
             if (!envioActual || envioActual.firma !== firma) {
+                const codigoParaRpcTienda = codigoPromocionalAplicado?.esPuntosMT
+                    ? null
+                    : (codigoPromocionalAplicado?.codigo || null);
                 const { data, error } = await supabaseClient.rpc('crear_pedido_tienda', {
                     p_tienda: TIENDA,
                     p_nombre: nombre,
@@ -1075,15 +1122,22 @@
                     p_detalle: detalle,
                     p_importe_original: subtotal,
                     p_tipo_compra: carrito.some(i => /^\d+\s+combos?:/i.test(i.nombre)) ? 'combo' : 'bebida',
-                    p_codigo_promocional: codigoPromocionalAplicado?.codigo || null
+                    p_codigo_promocional: codigoParaRpcTienda
                 });
                 if (error || !data?.id) {
-                    $('estadoPedido').textContent = 'No se pudo registrar el pedido.';
+                    $('estadoPedido').textContent = error?.message
+                        ? `No se pudo registrar el pedido: ${error.message}`
+                        : 'No se pudo registrar el pedido.';
                     $('estadoPedido').className = 'error';
                     return;
                 }
                 codigoPedido = data.codigo;
-                totalRegistrado = Number(data.total || totalFinal);
+                const descuentoFinal = codigoPromocionalAplicado?.esPuntosMT
+                    ? descuento
+                    : Number(data.descuento || 0);
+                totalRegistrado = codigoPromocionalAplicado?.esPuntosMT
+                    ? totalFinal
+                    : Number(data.total || totalFinal);
 
                 if (codigoPromocionalAplicado?.esPuntosMT) {
                     await canjearCodigoPuntosMT(codigoPromocionalAplicado.codigo);
@@ -1092,7 +1146,7 @@
                 envioActual = {
                     firma,
                     codigo: codigoPedido,
-                    descuento: Number(data.descuento || 0),
+                    descuento: descuentoFinal,
                     totalFinal: totalRegistrado,
                     subtotal
                 };
@@ -1104,7 +1158,8 @@
                 : '';
             const lineas = carrito.map(x => `• ${x.cant}x ${x.nombre} — ${fmt(x.precio * x.cant)}`);
             const notaLinea = nota ? `\nAclaraciones: ${nota}` : '';
-            const msg = `*Nuevo pedido - ${NOMBRE_NEGOCIO}*\n\n*Código: ${envioActual.codigo}*\nNombre: ${nombre}\nTeléfono: ${telefono}\nEntrega: ${direccion}${notaLinea}\n\n${lineas.join('\n')}\n\n*Total: ${fmt(envioActual.totalFinal)}*${extraPuntos}`;
+            const promoLinea = codigoPromocionalAplicado?.codigo ? `\nCupón aplicado: ${codigoPromocionalAplicado.codigo} (-${fmt(descuento)})` : '';
+            const msg = `*Nuevo pedido - ${NOMBRE_NEGOCIO}*\n\n*Código: ${envioActual.codigo}*\nNombre: ${nombre}\nTeléfono: ${telefono}\nEntrega: ${direccion}${notaLinea}${promoLinea}\n\n${lineas.join('\n')}\n\n*Total: ${fmt(envioActual.totalFinal)}*${extraPuntos}`;
 
             const itemsNormalizados = carrito.flatMap(x => {
                 const consumos = Array.isArray(x.consumos) && x.consumos.length ? x.consumos : [{ clave: '', cant: 1 }];
